@@ -1,0 +1,151 @@
+---
+import { render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import KeyboardManager from "@/components/KeyboardManager.astro";
+import TableOfContents from "@/components/blog/TableOfContents.astro";
+import { getPosts, postReadingMinutes, type Post } from "@/lib/blog/collection";
+import { formatPostDate, isoDate } from "@/lib/blog/posts";
+import { formatReadingTime } from "@/lib/blog/reading-time";
+import "@/styles/prose.css";
+
+import { basics } from "@cv";
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+	post: Post;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, cover, draft } = post.data;
+const { Content, headings } = await render(post);
+
+// A contents list only helps in longer posts.
+const tocHeadings = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const showToc = tocHeadings.length >= 3;
+---
+
+<Layout title={`${title} · Blog de ${basics.name}`} description={description}>
+	<main id="contenido" class="relative mx-auto w-full max-w-4xl px-5 pt-8 pb-16 sm:px-8 sm:pt-10 md:px-16">
+		<a href="/blog/" class="back-link no-print">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+				<path d="m12 19-7-7 7-7" />
+				<path d="M19 12H5" />
+			</svg>
+			Volver al blog
+		</a>
+
+		<article class="mt-8">
+			<header class="flex max-w-[68ch] flex-col gap-4 border-b border-skin-muted pb-8">
+				<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-skin-muted">
+					<time datetime={isoDate(pubDate)}>{formatPostDate(pubDate)}</time>
+					<span aria-hidden="true">·</span>
+					<span>{formatReadingTime(postReadingMinutes(post))}</span>
+					{draft && <span class="rounded-full border border-dashed border-skin-hue px-2 text-xs font-medium text-skin-hue">Borrador</span>}
+				</p>
+				<h1 class="text-3xl leading-tight font-bold text-balance sm:text-4xl lg:text-[2.75rem]">{title}</h1>
+				<p class="text-lg leading-relaxed text-skin-muted">{description}</p>
+				{
+					updatedDate && (
+						<p class="text-sm text-skin-muted">
+							Actualizado el <time datetime={isoDate(updatedDate)}>{formatPostDate(updatedDate)}</time>
+						</p>
+					)
+				}
+				{
+					tags.length > 0 && (
+						<ul class="flex flex-wrap gap-1.5" aria-label="Etiquetas">
+							{tags.map((tag) => (
+								<li class="rounded-md bg-skin-button-accent/10 px-2 py-0.5 font-mono text-xs text-skin-hue">#{tag}</li>
+							))}
+						</ul>
+					)
+				}
+			</header>
+
+			{
+				cover && (
+					<figure class="mt-8">
+						<img src={cover.src.src} width={cover.src.width} height={cover.src.height} alt={cover.alt} decoding="async" fetchpriority="high" class="w-full rounded-lg border border-skin-muted" />
+					</figure>
+				)
+			}
+
+			<div class:list={["mt-10", { "xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:gap-12": showToc }]}>
+				{
+					showToc && (
+						<details class="toc-mobile no-print mb-10 rounded-lg border border-skin-muted p-4 xl:hidden">
+							<summary class="cursor-pointer text-sm font-medium text-skin-base">Índice de contenidos</summary>
+							<div class="mt-4">
+								<TableOfContents headings={tocHeadings} id="toc-mobile" />
+							</div>
+						</details>
+					)
+				}
+
+				<div class="prose">
+					<Content />
+				</div>
+
+				{
+					showToc && (
+						<aside class="no-print hidden xl:block">
+							<div class="sticky top-8">
+								<TableOfContents headings={tocHeadings} id="toc-desktop" />
+							</div>
+						</aside>
+					)
+				}
+			</div>
+
+			<footer class="no-print mt-16 flex max-w-[68ch] flex-wrap items-center justify-between gap-4 border-t border-skin-muted pt-6">
+				<p class="text-sm">Escrito por <a href="/" class="text-skin-hue hover:underline">{basics.name}</a></p>
+				<a href="/blog/" class="back-link">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+						<path d="m12 19-7-7 7-7" />
+						<path d="M19 12H5" />
+					</svg>
+					Todos los artículos
+				</a>
+			</footer>
+		</article>
+	</main>
+
+	<KeyboardManager />
+</Layout>
+
+<script>
+	// Marks the section being read in the desktop contents list.
+	const links = new Map<string, HTMLElement>();
+	document.querySelectorAll<HTMLElement>("#toc-desktop ~ ol [data-toc-link]").forEach((link) => links.set(link.dataset.tocLink ?? "", link));
+
+	if (links.size > 0) {
+		const visible = new Set<string>();
+		const headings = [...links.keys()].map((slug) => document.getElementById(slug)).filter((el): el is HTMLElement => el !== null);
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) visible.add(entry.target.id);
+					else visible.delete(entry.target.id);
+				}
+				const current = headings.find((heading) => visible.has(heading.id));
+				if (!current) return;
+				links.forEach((link, slug) => link.toggleAttribute("aria-current", slug === current.id));
+				links.get(current.id)?.setAttribute("aria-current", "location");
+			},
+			{ rootMargin: "0px 0px -70% 0px" },
+		);
+		headings.forEach((heading) => observer.observe(heading));
+	}
+</script>
+
+<style>
+	@reference "../../styles/global.css";
+
+	.back-link {
+		@apply inline-flex min-h-10 items-center gap-1 text-sm text-skin-muted transition-colors hover:text-skin-hue;
+	}
+</style>
