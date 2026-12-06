@@ -7,7 +7,7 @@ interface Props {
 	className?: string;
 }
 
-const CATEGORY_ORDER = ["Lenguajes", "Backend", "Frontend", "DevOps", "Herramientas"];
+const CATEGORY_ORDER = ["Lenguajes", "Backend", "Frontend", "Bases de datos", "Herramientas"];
 
 const categories = [...new Set([...CATEGORY_ORDER, ...skills.map((s) => s.category)])]
 	.map((category) => ({ category, items: skills.filter((s) => s.category === category) }))
@@ -15,15 +15,15 @@ const categories = [...new Set([...CATEGORY_ORDER, ...skills.map((s) => s.catego
 ---
 
 <Section className={Astro.props.className} title="Habilidades">
-	<dl class="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-6 sm:gap-y-3">
+	<dl class="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-6 sm:gap-y-4">
 		{
 			categories.map(({ category, items }) => (
 				<>
-					<dt class="text-sm font-medium text-skin-muted sm:pt-0.5">{category}</dt>
+					<dt class="text-sm font-medium text-skin-muted sm:pt-1">{category}</dt>
 					<dd class="-mt-2 sm:mt-0">
 						<ul class="flex flex-wrap gap-1.5" aria-label={category}>
-							{items.map(({ name }) => (
-								<SkillTag name={name} />
+							{items.map(({ name, keywords }) => (
+								<SkillTag name={name} keywords={keywords} size="md" />
 							))}
 						</ul>
 					</dd>
