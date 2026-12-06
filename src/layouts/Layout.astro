@@ -162,6 +162,12 @@ const imageAlt = preview.alt;
 					text-decoration: none;
 				}
 
+				/* Every interactive element shows where keyboard focus is; components may restyle it. */
+				:focus-visible {
+					outline: 2px solid rgb(var(--color));
+					outline-offset: 2px;
+				}
+
 				ul {
 					list-style: none;
 					margin: 0;
