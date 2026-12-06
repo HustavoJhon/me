@@ -16,6 +16,7 @@
     "contributions:update": "node scripts/update-contributions.ts"
   },
   "dependencies": {
+    "@astrojs/mdx": "8.1.6",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "7.4.11",
     "hotkeypad": "1.0.2",
