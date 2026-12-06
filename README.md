@@ -51,6 +51,34 @@ Do not add star counts or other figures that go stale. `pnpm test` checks ids, l
 
 `src/lib/tech/index.ts` is the single registry of technologies shown in skills, work experience and projects. Logos come from [Simple Icons](https://simpleicons.org) (CC0); C# and Java, which Simple Icons no longer ships, come from [Devicon](https://devicon.dev) (MIT) in `src/lib/tech/devicon.ts`. Logos are monochrome and take their brand colour on hover, only where that colour has 3:1 contrast on the Gruvbox background. Skills in `cv.json` are matched to logos by name or alias.
 
+### Blog
+
+Posts are Markdown (`.md`) or MDX (`.mdx`) files in `src/content/blog/`. The file name is the URL: `mi-articulo.md` is published at `/blog/mi-articulo/`. Files starting with `_` are ignored.
+
+```md
+---
+title: Título del artículo
+description: Una o dos frases; es el extracto del listado y la descripción para buscadores.
+pubDate: 2026-12-05
+updatedDate: 2026-12-10   # optional
+tags: [rust, linux]       # optional
+draft: false              # optional; true hides the post in production
+cover:                    # optional
+  src: ./portada.webp     # relative to the post file
+  alt: Descripción de la imagen
+---
+```
+
+The front matter is validated with Zod (`src/content.config.ts`); a wrong field fails the build. `src/content/blog/plantilla-de-articulo.md` is a draft showing every element the blog styles (tables, lists, code, quotes): copy it to start a post.
+
+Workflow:
+
+1. `pnpm dev` and write the post with `draft: true`. Drafts are listed only in the dev server, marked "Borrador".
+2. Check it at `http://localhost:4321/blog/`.
+3. Set `draft: false`, run `pnpm build` and commit.
+
+Each published post gets its page with reading time and a table of contents (from three `##`/`###` headings), Open Graph article tags and `BlogPosting` structured data, an entry in `/rss.xml` and in `/sitemap.xml`, and the three newest appear on the home page. Code blocks use Shiki with Gruvbox light and dark themes, adjusted in `astro.config.mjs` so every token colour meets WCAG AA.
+
 ### Colour themes
 
 Set `basics.theme` in `cv.json` to one of the themes in `public/themes/themes.css` (red, blue, green, cyber, gruvbox or default), each with a dark variant, or add your own. Tailwind exposes them as `skin-*` utilities, mapped in `src/styles/global.css`.
