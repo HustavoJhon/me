@@ -1,0 +1,34 @@
+---
+import Section from "../Section.astro";
+import PostItem from "@/components/blog/PostItem.astro";
+import { getPosts } from "@/lib/blog/collection";
+
+interface Props {
+	className?: string;
+	limit?: number;
+}
+
+const { className, limit = 3 } = Astro.props;
+const posts = (await getPosts()).slice(0, limit);
+---
+
+{
+	posts.length > 0 && (
+		<Section className={className} title="Artículos recientes" titleHref="/blog/">
+			<ol class="flex flex-col gap-8">
+				{posts.map((post) => (
+					<li>
+						<PostItem post={post} showTags={false} />
+					</li>
+				))}
+			</ol>
+			<a href="/blog/" class="inline-flex min-h-10 w-fit items-center gap-1 text-sm text-skin-muted transition-colors hover:text-skin-hue">
+				Ver todos los artículos
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+					<path d="M5 12h14" />
+					<path d="m12 5 7 7-7 7" />
+				</svg>
+			</a>
+		</Section>
+	)
+}

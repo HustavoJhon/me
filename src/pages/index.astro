@@ -7,6 +7,7 @@ import Education from "@/components/sections/Education.astro";
 import Experience from "@/components/sections/Experience.astro";
 import Hero from "@/components/sections/Hero.astro";
 import Projects from "@/components/sections/Projects.astro";
+import RecentPosts from "@/components/sections/RecentPosts.astro";
 import Skills from "@/components/sections/Skills.astro";
 import Tail from "@/components/sections/Tail.astro";
 import KeyboardManager from "@/components/KeyboardManager.astro";
@@ -45,6 +46,7 @@ const personLdJson = JSON.stringify(personLd).replace(/</g, "\\u003c");
 		<div class="min-w-0 space-y-16 lg:col-span-4 print:col-span-1 print:grid print:grid-cols-4 print:gap-4 print:space-y-0">
 			<div data-reveal class="print:col-span-3"><Experience /></div>
 			<div data-reveal class="print:hidden"><Projects /></div>
+			<div data-reveal class="empty:hidden print:hidden"><RecentPosts /></div>
 			<div data-reveal class="print:hidden"><Skills /></div>
 			<div data-reveal class="print:order-first print:col-span-1"><Education /></div>
 			<div data-reveal class="print:hidden"><Contributions /></div>
