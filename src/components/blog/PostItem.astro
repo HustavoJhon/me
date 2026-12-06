@@ -1,0 +1,49 @@
+---
+import { postReadingMinutes, postUrl, type Post } from "@/lib/blog/collection";
+import { formatPostDate, isoDate } from "@/lib/blog/posts";
+import { formatReadingTime } from "@/lib/blog/reading-time";
+
+interface Props {
+	post: Post;
+	headingLevel?: 2 | 3;
+	/** Hide tags in compact lists (home page). */
+	showTags?: boolean;
+}
+
+const { post, headingLevel = 3, showTags = true } = Astro.props;
+const { title, description, pubDate, tags, draft } = post.data;
+const Heading = `h${headingLevel}` as const;
+---
+
+<article class="post-item group relative flex flex-col gap-2">
+	<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-skin-muted">
+		<time datetime={isoDate(pubDate)}>{formatPostDate(pubDate)}</time>
+		<span aria-hidden="true">·</span>
+		<span>{formatReadingTime(postReadingMinutes(post))}</span>
+		{draft && <span class="rounded-full border border-dashed border-skin-hue px-2 font-medium text-skin-hue">Borrador</span>}
+	</p>
+	<Heading class="text-xl leading-snug text-balance">
+		<a href={postUrl(post)} class="outline-hidden transition-colors group-hover:text-skin-hue after:absolute after:inset-0 after:content-['']">
+			{title}
+		</a>
+	</Heading>
+	<p class="text-sm text-skin-base">{description}</p>
+	{
+		showTags && tags.length > 0 && (
+			<ul class="flex flex-wrap gap-1.5" aria-label="Etiquetas">
+				{tags.map((tag) => (
+					<li class="rounded-md bg-skin-button-accent/10 px-2 py-0.5 font-mono text-xs text-skin-hue">#{tag}</li>
+				))}
+			</ul>
+		)
+	}
+</article>
+
+<style>
+	@reference "../../styles/global.css";
+
+	/* The whole item is clickable through the title link; show its focus on the item. */
+	.post-item:focus-within {
+		@apply rounded-md outline-2 outline-offset-8 outline-skin-hue;
+	}
+</style>

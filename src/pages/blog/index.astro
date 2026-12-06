@@ -1,0 +1,61 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import KeyboardManager from "@/components/KeyboardManager.astro";
+import PostItem from "@/components/blog/PostItem.astro";
+import { getPosts } from "@/lib/blog/collection";
+
+import { basics } from "@cv";
+
+const posts = await getPosts();
+
+// Newest year first; posts are already sorted newest first.
+const byYear = Map.groupBy(posts, (post) => post.data.pubDate.getUTCFullYear());
+const description = "Artículos sobre programación, arquitectura de software, Linux, Rust, desarrollo web y lo que aprendo construyendo mis proyectos.";
+---
+
+<Layout title={`Blog de ${basics.name}`} description={description}>
+	<main id="contenido" class="relative mx-auto w-full max-w-3xl px-5 pt-8 pb-12 sm:px-8 sm:pt-10 sm:pb-16">
+		<header data-reveal class="flex flex-col gap-4 border-b border-skin-muted pb-8">
+			<h1 class="text-3xl leading-tight sm:text-4xl">Blog</h1>
+			<p class="max-w-2xl text-base">{description}</p>
+		</header>
+
+		{
+			posts.length === 0 ? (
+				<section data-reveal class="mt-12 flex flex-col items-start gap-4 rounded-lg border border-dashed border-skin-muted p-6 sm:p-8" aria-labelledby="blog-empty">
+					<p class="font-mono text-xs text-skin-muted" aria-hidden="true">
+						$ ls blog/<span class="text-skin-hue">▌</span>
+					</p>
+					<h2 id="blog-empty" class="text-xl">Todavía no hay artículos publicados</h2>
+					<p class="max-w-prose">Estoy preparando los primeros textos. Mientras tanto, puedes ver en qué estoy trabajando en mis proyectos.</p>
+					<a href="/projects/" class="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-skin-hue hover:underline">
+						Ver proyectos
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+							<path d="M5 12h14" />
+							<path d="m12 5 7 7-7 7" />
+						</svg>
+					</a>
+				</section>
+			) : (
+				<div class="mt-10 flex flex-col gap-12">
+					{[...byYear].map(([year, yearPosts]) => (
+						<section data-reveal aria-labelledby={`year-${year}`} class="grid gap-6 sm:grid-cols-[5rem_minmax(0,1fr)]">
+							<h2 id={`year-${year}`} class="font-mono text-sm font-semibold text-skin-muted sm:pt-1">
+								{year}
+							</h2>
+							<ol class="flex flex-col gap-10">
+								{yearPosts.map((post) => (
+									<li>
+										<PostItem post={post} />
+									</li>
+								))}
+							</ol>
+						</section>
+					))}
+				</div>
+			)
+		}
+	</main>
+
+	<KeyboardManager />
+</Layout>
