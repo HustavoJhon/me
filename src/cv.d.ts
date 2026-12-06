@@ -10,7 +10,6 @@ export interface CV {
   languages: Array<Languages>;
   interests: Array<Interests>;
   references: Array<References>;
-  projects: Array<Projects>;
 }
 
 interface Basics {
@@ -130,16 +129,6 @@ type Language =
   | "Hindi"
   | "Bengali"
   | string;
-
-interface Projects {
-  name: string;
-  isActive: boolean;
-  description: string;
-  highlights: Highlight;
-  url: string;
-  github?: string;
-  category?: string;
-}
 
 interface Interests {
   name: string;
