@@ -6,6 +6,7 @@ import TableOfContents from "@/components/blog/TableOfContents.astro";
 import { getPosts, postReadingMinutes, type Post } from "@/lib/blog/collection";
 import { formatPostDate, isoDate } from "@/lib/blog/posts";
 import { formatReadingTime } from "@/lib/blog/reading-time";
+import { absoluteUrl } from "@/lib/site";
 import "@/styles/prose.css";
 
 import { basics } from "@cv";
@@ -26,9 +27,33 @@ const { Content, headings } = await render(post);
 // A contents list only helps in longer posts.
 const tocHeadings = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const showToc = tocHeadings.length >= 3;
+
+const url = absoluteUrl(Astro.url.pathname);
+const previewImage = cover && { src: cover.src.src, alt: cover.alt, width: cover.src.width, height: cover.src.height };
+const author = { "@type": "Person", name: basics.name, url: absoluteUrl("/") };
+// schema.org BlogPosting; built only from what the page shows.
+const postLd = {
+	"@context": "https://schema.org",
+	"@type": "BlogPosting",
+	headline: title,
+	description,
+	url,
+	mainEntityOfPage: { "@type": "WebPage", "@id": url },
+	datePublished: pubDate.toISOString(),
+	dateModified: (updatedDate ?? pubDate).toISOString(),
+	inLanguage: "es",
+	author,
+	publisher: author,
+	image: absoluteUrl(previewImage ? previewImage.src : basics.image),
+	...(tags.length > 0 && { keywords: tags.join(", ") }),
+	isPartOf: { "@type": "Blog", name: `Blog de ${basics.name}`, url: absoluteUrl("/blog/") },
+};
+// Escape "<" so the JSON can never close the script element early.
+const postLdJson = JSON.stringify(postLd).replace(/</g, "\\u003c");
 ---
 
-<Layout title={`${title} · Blog de ${basics.name}`} description={description} width="narrow">
+<Layout title={`${title} · Blog de ${basics.name}`} description={description} width="narrow" image={previewImage || undefined} article={{ publishedTime: pubDate, modifiedTime: updatedDate, tags }}>
+	<script type="application/ld+json" slot="head" set:html={postLdJson} />
 	<main id="contenido" class="relative mx-auto w-full max-w-4xl px-5 pt-8 pb-16 sm:px-8 sm:pt-10 md:px-16">
 		<a href="/blog/" class="back-link no-print">
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
