@@ -1,51 +1,165 @@
 ---
-import Git from "@/icons/git.astro";
+import TechIcon from "@/components/TechIcon.astro";
+import { TECH } from "@/lib/tech";
+import type { Project } from "@/data/projects";
 
-export interface Props {
-	url: string;
-	description: string;
-	highlights: string[];
-	name: string;
-	isActive: boolean;
-	github?: string;
-	headingLevel?: 3 | 4;
+interface Props {
+	project: Project;
+	/** "full" adds the preview and highlights; "compact" is a text-only card. */
+	variant?: "full" | "compact";
+	headingLevel?: 2 | 3;
+	/** Show the highlights list (off on the home page to keep it short). */
+	showHighlights?: boolean;
+	/** Show the "Destacado" badge; pointless where every card is featured. */
+	showFeaturedBadge?: boolean;
+	/** Span two grid columns, preview beside the text (from the md breakpoint). */
+	wide?: boolean;
 }
 
-const { url, description, highlights, name, github, headingLevel = 3 } = Astro.props;
+const { project, variant = "full", headingLevel = 3, showHighlights = true, showFeaturedBadge = true, wide = false } = Astro.props;
+const { id, name, description, highlights, category, tech, repo, demo, image, status, featured } = project;
 const Heading = `h${headingLevel}` as const;
-const showRepoLink = github && github !== url;
+const stack = tech.map((techId) => TECH[techId]);
+const repoPath = new URL(repo).pathname.slice(1);
 ---
 
-<article class="group relative flex h-full flex-col rounded-lg bg-skin-button-muted/50 p-5 shadow-xs ring-1 ring-skin-muted transition focus-within:ring-2 focus-within:ring-skin-hue hover:ring-skin-hue/60">
-	<header class="flex items-start justify-between gap-3">
-		<Heading class="flex min-w-0 items-center gap-2 text-lg leading-snug">
-			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-skin-hue" aria-hidden="true">
-				<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
-			</svg>
-			<a href={url} target="_blank" rel="noopener noreferrer" class="break-words outline-hidden after:absolute after:inset-0 after:rounded-lg after:content-[''] group-hover:text-skin-hue">
+<article class:list={["project-card group", `project-card--${variant}`, { "project-card--wide": wide }]} data-category={category}>
+	{
+		variant === "full" &&
+			(image ? (
+				<figure class="project-card__media">
+					<img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" class="size-full object-cover object-left-top" />
+				</figure>
+			) : (
+				// No public screenshot: a typographic header instead of an invented image.
+				<div class="project-card__media project-card__media--empty" aria-hidden="true">
+					<span class="font-mono text-sm text-skin-muted">~/{id}</span>
+					<span class="flex gap-3 text-skin-hue/70">
+						{stack.slice(0, 4).map(({ icon }) => (
+							<TechIcon icon={icon} class="size-6" />
+						))}
+					</span>
+				</div>
+			))
+	}
+
+	<div class="flex flex-1 flex-col gap-3 p-5">
+		<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-skin-muted">
+			<span>{category}</span>
+			{
+				featured && showFeaturedBadge && (
+					<span class="badge">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3" aria-hidden="true">
+							<path d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" />
+						</svg>
+						Destacado
+					</span>
+				)
+			}
+			{
+				status && (
+					<a href={status.source} target="_blank" rel="noopener noreferrer" class="badge badge--status relative z-10 hover:border-skin-hue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-hue" title="Estado declarado en el repositorio">
+						<span class="size-1.5 rounded-full bg-current" aria-hidden="true" />
+						{status.label}
+						<span class="sr-only">(fuente: repositorio, se abre en una pestaña nueva)</span>
+					</a>
+				)
+			}
+		</p>
+
+		<Heading class="text-lg leading-snug">
+			<a href={repo} target="_blank" rel="noopener noreferrer" class="project-card__link">
 				{name}
-				<span class="sr-only">(se abre en una pestaña nueva)</span>
+				<span class="sr-only">: código en GitHub (se abre en una pestaña nueva)</span>
 			</a>
 		</Heading>
 
+		<p class="text-sm text-skin-base">{description}</p>
+
 		{
-			showRepoLink && (
-				<a href={github} target="_blank" rel="noopener noreferrer" class="relative z-10 -m-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-skin-muted transition-colors hover:text-skin-hue focus-visible:outline focus-visible:outline-2 focus-visible:outline-skin-hue" aria-label={`Código de ${name} en GitHub`} title="Ver código en GitHub">
-					<Git />
-				</a>
+			showHighlights && highlights.length > 0 && (
+				<ul class="ml-4 list-disc space-y-1 text-sm text-skin-muted marker:text-skin-hue">
+					{highlights.map((highlight) => (
+						<li>{highlight}</li>
+					))}
+				</ul>
 			)
 		}
-	</header>
 
-	<p class="mt-3 text-sm text-skin-base">{description}</p>
-
-	{
-		highlights.length > 0 && (
-			<ul class="mt-3 ml-4 list-disc space-y-1 text-sm text-skin-muted marker:text-skin-hue">
-				{highlights.map((highlight) => (
-					<li>{highlight}</li>
-				))}
+		<div class="mt-auto flex flex-col gap-3 pt-2">
+			<ul class="flex flex-wrap items-center gap-x-3 gap-y-2 text-skin-muted" aria-label="Tecnologías">
+				{
+					stack.map(({ label, icon }) => (
+						<li class="tech-brand flex" title={label}>
+							<TechIcon icon={icon} class="size-[1.125rem]" />
+							<span class="sr-only">{label}</span>
+						</li>
+					))
+				}
 			</ul>
-		)
-	}
+
+			<div class="flex flex-wrap items-center justify-between gap-2 border-t border-skin-muted pt-3">
+				<span class="flex min-w-0 items-center gap-1.5 font-mono text-xs text-skin-muted" aria-hidden="true">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-3.5 shrink-0">
+						<path d={TECH.github.icon.path} />
+					</svg>
+					<span class="truncate">{repoPath}</span>
+				</span>
+				{
+					demo && (
+						<a href={demo} target="_blank" rel="noopener noreferrer" class="demo-link">
+							Ver demo
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3.5" aria-hidden="true">
+								<path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z" clip-rule="evenodd" />
+							</svg>
+							<span class="sr-only">de {name} (se abre en una pestaña nueva)</span>
+						</a>
+					)
+				}
+			</div>
+		</div>
+	</div>
 </article>
+
+<style>
+	@reference "../styles/global.css";
+
+	.project-card {
+		@apply relative flex h-full flex-col overflow-hidden rounded-lg bg-skin-button-muted/50 shadow-xs ring-1 ring-skin-muted transition focus-within:ring-2 focus-within:ring-skin-hue hover:ring-skin-hue/60 print:break-inside-avoid;
+	}
+
+	.project-card__media {
+		@apply aspect-[16/9] overflow-hidden border-b border-skin-muted bg-[#1d2021];
+	}
+
+	.project-card--wide {
+		@apply md:col-span-2 md:flex-row;
+	}
+
+	.project-card--wide .project-card__media {
+		@apply md:aspect-auto md:w-1/2 md:shrink-0 md:border-r md:border-b-0;
+	}
+
+	.project-card__media--empty {
+		@apply flex flex-col items-center justify-center gap-4 bg-skin-button-muted;
+		background-image: radial-gradient(rgb(var(--muted)) 1px, transparent 1px);
+		background-size: 14px 14px;
+	}
+
+	.project-card__media img {
+		@apply transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100;
+	}
+
+	/* The title link covers the whole card; other links sit above it (z-10). */
+	.project-card__link {
+		@apply outline-hidden group-hover:text-skin-hue after:absolute after:inset-0 after:rounded-lg after:content-[''];
+	}
+
+	.badge {
+		@apply inline-flex items-center gap-1 rounded-full border border-skin-hue/30 bg-skin-button-accent/10 px-2 py-0.5 font-medium text-skin-hue;
+	}
+
+	.demo-link {
+		@apply relative z-10 inline-flex min-h-9 items-center gap-1 rounded-md bg-skin-button-accent px-3 text-xs font-medium text-skin-inverted transition-colors hover:bg-skin-button-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-hue;
+	}
+</style>

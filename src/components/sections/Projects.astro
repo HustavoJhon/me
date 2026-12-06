@@ -1,119 +1,117 @@
 ---
 import ProjectCard from "@/components/ProjectCard.astro";
 import Section from "../Section.astro";
+import { PROJECT_CATEGORIES, featuredProjects, projects } from "@/data/projects";
 
-import { projects } from "@cv";
-
-const limit = Astro.props.limit ?? 2;
-const showAll = Astro.props.showAll ?? false;
-const displayed = showAll ? projects : projects.slice(0, limit);
-
-const categoryOrder = ["Full Stack", "Frontend", "Entorno", "Aprendizaje", "Académico"];
-
-function groupByCategory<T extends { category?: string }>(items: T[]): Map<string, T[]> {
-	const map = new Map<string, T[]>();
-	for (const item of items) {
-		const cat = item.category ?? "Otros";
-		if (!map.has(cat)) map.set(cat, []);
-		map.get(cat)!.push(item);
-	}
-	return map;
+interface Props {
+	className?: string;
+	/** Full listing for /projects; otherwise the featured projects only. */
+	showAll?: boolean;
+	/** Featured projects shown on the home page. */
+	limit?: number;
 }
 
-function sortedGroups<T extends { category?: string }>(items: T[]): [string, T[]][] {
-	const grouped = groupByCategory(items);
-	const entries = Array.from(grouped.entries());
-	entries.sort((a, b) => {
-		const ai = categoryOrder.indexOf(a[0]);
-		const bi = categoryOrder.indexOf(b[0]);
-		return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
-	});
-	return entries;
-}
+const { className, showAll = false, limit = 4 } = Astro.props;
 
-const categoryGroups = showAll ? sortedGroups(displayed) : null;
-const allCategories = showAll ? categoryGroups!.map(([c]) => c) : [];
+const featured = featuredProjects();
+const others = projects.filter((project) => !project.featured);
+const categories = PROJECT_CATEGORIES.filter((category) => projects.some((project) => project.category === category));
 ---
 
-<Section className={Astro.props.className} title="Proyectos" titleHref={showAll ? undefined : "/projects"} headingLevel={showAll ? 1 : 2}>
+<Section className={className} title="Proyectos" titleHref={showAll ? undefined : "/projects"} headingLevel={showAll ? 1 : 2}>
 	{
 		showAll ? (
 			<>
+				<p class="max-w-2xl text-base">
+					Una selección de lo que construyo fuera del trabajo: herramientas de terminal en Rust, aplicaciones web full-stack e investigación con datos. Todo el código es público en GitHub.
+				</p>
+
 				<div id="project-filter" class="no-print flex flex-wrap gap-2" role="group" aria-label="Filtrar proyectos por categoría">
 					<button type="button" data-filter="all" aria-pressed="true" class="filter-btn">
 						Todos
 					</button>
-					{allCategories.map((cat) => (
-						<button type="button" data-filter={cat} aria-pressed="false" class="filter-btn">
-							{cat}
+					{categories.map((category) => (
+						<button type="button" data-filter={category} aria-pressed="false" class="filter-btn">
+							{category}
 						</button>
 					))}
 				</div>
+				<p id="project-count" class="sr-only" role="status" aria-live="polite" />
 
-				<div id="project-groups" class="flex flex-col gap-10">
-					{categoryGroups!.map(([category, items]) => (
-						<section data-category={category} aria-label={category}>
-							<h2 class="mb-4 flex items-center gap-3 text-lg font-semibold text-skin-hue">
-								{category}
-								<span class="h-px flex-1 bg-skin-muted" aria-hidden="true" />
-							</h2>
-							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 print:flex print:flex-col">
-								{items.map((item) => (
-									<ProjectCard {...item} />
-								))}
-							</div>
-						</section>
-					))}
-				</div>
+				<section data-project-group aria-labelledby="projects-featured" class="flex flex-col gap-4">
+					<h2 id="projects-featured" class="group-title">
+						Destacados
+						<span class="h-px flex-1 bg-skin-muted" aria-hidden="true" />
+					</h2>
+					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+						{featured.map((project, i) => (
+							<ProjectCard project={project} wide={i === 0 && featured.length % 2 === 1} />
+						))}
+					</div>
+				</section>
+
+				<section data-project-group aria-labelledby="projects-more" class="flex flex-col gap-4">
+					<h2 id="projects-more" class="group-title">
+						Más proyectos
+						<span class="h-px flex-1 bg-skin-muted" aria-hidden="true" />
+					</h2>
+					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+						{others.map((project) => (
+							<ProjectCard project={project} variant="compact" />
+						))}
+					</div>
+				</section>
 			</>
 		) : (
 			<>
-				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 print:flex print:flex-col">
-					{displayed.map((item) => (
-						<ProjectCard {...item} />
+				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+					{featured.slice(0, limit).map((project) => (
+						<ProjectCard project={project} showHighlights={false} showFeaturedBadge={false} />
 					))}
 				</div>
-				{projects.length > limit && (
-					<a href="/projects" class="inline-flex w-fit items-center gap-1 text-sm text-skin-muted transition-colors hover:text-skin-hue">
-						Ver todos los proyectos ({projects.length})
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
-							<path d="M5 12h14" />
-							<path d="m12 5 7 7-7 7" />
-						</svg>
-					</a>
-				)}
+				<a href="/projects" class="inline-flex min-h-10 w-fit items-center gap-1 text-sm text-skin-muted transition-colors hover:text-skin-hue">
+					Ver todos los proyectos ({projects.length})
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+						<path d="M5 12h14" />
+						<path d="m12 5 7 7-7 7" />
+					</svg>
+				</a>
 			</>
 		)
 	}
 </Section>
 
 <script>
-	const filterBtns = document.querySelectorAll("#project-filter .filter-btn");
-	const groups = document.querySelectorAll("#project-groups [data-category]");
+	// Category filter on /projects; does nothing on pages without it.
+	const filterButtons = document.querySelectorAll<HTMLButtonElement>("#project-filter [data-filter]");
+	const groups = document.querySelectorAll<HTMLElement>("[data-project-group]");
+	const count = document.getElementById("project-count");
 
 	function applyFilter(category: string) {
-		filterBtns.forEach((btn) => {
-			const isActive = btn.getAttribute("data-filter") === category;
-			btn.setAttribute("aria-pressed", String(isActive));
-		});
+		filterButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.filter === category)));
+		let visible = 0;
 		groups.forEach((group) => {
-			const match = category === "all" || group.getAttribute("data-category") === category;
-			group.classList.toggle("hidden", !match);
+			let inGroup = 0;
+			group.querySelectorAll<HTMLElement>("[data-category]").forEach((card) => {
+				const match = category === "all" || card.dataset.category === category;
+				card.hidden = !match;
+				if (match) inGroup++;
+			});
+			group.hidden = inGroup === 0;
+			visible += inGroup;
 		});
+		if (count) count.textContent = `${visible} ${visible === 1 ? "proyecto" : "proyectos"}`;
 	}
 
-	filterBtns.forEach((btn) => {
-		btn.addEventListener("click", () => {
-			const cat = btn.getAttribute("data-filter") ?? "all";
-			applyFilter(cat);
-		});
-	});
-
-	applyFilter("all");
+	filterButtons.forEach((button) => button.addEventListener("click", () => applyFilter(button.dataset.filter ?? "all")));
 </script>
 
 <style>
 	@reference "../../styles/global.css";
+
+	.group-title {
+		@apply flex items-center gap-3 text-lg font-semibold text-skin-hue;
+	}
 
 	.filter-btn {
 		@apply inline-flex min-h-10 items-center rounded-full border border-skin-muted px-4 text-sm text-skin-muted transition-colors hover:border-skin-hue hover:text-skin-hue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-hue;
@@ -121,8 +119,5 @@ const allCategories = showAll ? categoryGroups!.map(([c]) => c) : [];
 
 	.filter-btn[aria-pressed="true"] {
 		@apply border-skin-hue bg-skin-hue/10 text-skin-hue;
-	}
-	.hidden {
-		display: none !important;
 	}
 </style>

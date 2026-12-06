@@ -3,9 +3,13 @@ import Layout from "@/layouts/Layout.astro";
 import ProjectsSection from "@/components/sections/Projects.astro";
 import KeyboardManager from "@/components/KeyboardManager.astro";
 
-import { basics, projects } from "@cv";
+import { basics } from "@cv";
+import { featuredProjects } from "@/data/projects";
+
 const { name, label } = basics;
-const description = `Proyectos de ${name}: ${projects.map((project) => project.name).join(", ")}.`;
+const description = `Proyectos de ${name}: ${featuredProjects()
+	.map((project) => project.name)
+	.join(", ")} y más, con su código en GitHub.`;
 ---
 
 <Layout title={`Proyectos de ${name} - ${label}`} description={description}>
