@@ -1,0 +1,34 @@
+---
+import type { TechIcon } from "@/lib/tech";
+import { brandColors } from "@/lib/tech/contrast";
+
+interface Props {
+	icon: TechIcon;
+	class?: string;
+}
+
+const { icon, class: className } = Astro.props;
+// Brand colour shown on hover by the parent (see `.tech-brand` users); only where it is legible.
+const { light, dark } = brandColors(icon.hex);
+const style = [light && `--brand-light:${light}`, dark && `--brand-dark:${dark}`].filter(Boolean).join(";");
+---
+
+<svg class:list={["tech-icon shrink-0", className]} viewBox={icon.viewBox} style={style || undefined} aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+	<path fill="currentColor" d={icon.path}></path>
+</svg>
+
+<style is:global>
+	/* Monochrome by default so the palette stays Gruvbox; the brand colour appears on hover. */
+	.tech-icon {
+		--brand: var(--brand-light, currentColor);
+		transition: color 150ms ease-out;
+	}
+	.dark .tech-icon {
+		--brand: var(--brand-dark, currentColor);
+	}
+	@media (hover: hover) {
+		.tech-brand:hover .tech-icon {
+			color: var(--brand);
+		}
+	}
+</style>
