@@ -28,7 +28,7 @@ const tocHeadings = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const showToc = tocHeadings.length >= 3;
 ---
 
-<Layout title={`${title} · Blog de ${basics.name}`} description={description}>
+<Layout title={`${title} · Blog de ${basics.name}`} description={description} width="narrow">
 	<main id="contenido" class="relative mx-auto w-full max-w-4xl px-5 pt-8 pb-16 sm:px-8 sm:pt-10 md:px-16">
 		<a href="/blog/" class="back-link no-print">
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">

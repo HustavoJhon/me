@@ -1,0 +1,61 @@
+---
+interface Props {
+	/** Match the width of the page content below. */
+	width?: "wide" | "narrow";
+}
+
+const { width = "wide" } = Astro.props;
+
+const LINKS = [
+	{ href: "/", label: "Inicio" },
+	{ href: "/projects/", label: "Proyectos" },
+	{ href: "/blog/", label: "Blog" },
+] as const;
+
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+---
+
+<a href="#contenido" class="skip-link no-print">Saltar al contenido</a>
+
+<header class:list={["no-print mx-auto flex w-full items-center justify-between gap-4 px-5 pt-6 sm:px-8", width === "wide" ? "max-w-7xl lg:px-12 xl:px-16" : "max-w-4xl md:px-16"]}>
+	<a href="/" class="hidden min-h-10 items-center font-mono text-sm text-skin-muted transition-colors hover:text-skin-hue sm:inline-flex" aria-label="Inicio">~/hustavojhon</a>
+	<nav aria-label="Principal" class="-mr-3 ml-auto sm:ml-0">
+		<ul class="flex items-center gap-1">
+			{
+				LINKS.map(({ href, label }) => {
+					const current = isCurrent(href);
+					// Inside the blog, "Blog" stays a link back to the index but is marked as the section.
+					const ariaCurrent = current ? (path === href ? "page" : "true") : undefined;
+					return (
+						<li>
+							<a href={href} class="nav-link" aria-current={ariaCurrent}>
+								{label}
+							</a>
+						</li>
+					);
+				})
+			}
+		</ul>
+	</nav>
+</header>
+
+<style>
+	@reference "../styles/global.css";
+
+	.skip-link {
+		@apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-skin-button-accent focus:px-4 focus:py-2 focus:text-sm focus:text-skin-inverted;
+	}
+
+	.nav-link {
+		@apply relative inline-flex min-h-10 items-center rounded-md px-3 text-sm text-skin-muted transition-colors hover:text-skin-hue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-hue;
+	}
+
+	.nav-link[aria-current] {
+		@apply font-medium text-skin-base;
+	}
+
+	.nav-link[aria-current]::after {
+		@apply absolute inset-x-3 bottom-1.5 h-0.5 rounded-full bg-skin-hue content-[''];
+	}
+</style>

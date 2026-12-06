@@ -1,6 +1,7 @@
 ---
 import { basics } from "@cv";
 import Vengeance from "@/layouts/Vengeance.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
 import "@/styles/global.css";
 import { absoluteUrl } from "@/lib/site";
 
@@ -8,10 +9,12 @@ interface Props {
 	title: string;
 	/** Page-specific summary for search results and link previews; defaults to the CV summary. */
 	description?: string;
+	/** Width of the navigation bar, to line up with the page content. */
+	width?: "wide" | "narrow";
 }
 
 const { name, image, summary, theme } = basics;
-const { title, description = summary } = Astro.props;
+const { title, description = summary, width = "wide" } = Astro.props;
 
 // Absolute URLs for crawlers and link previews, based on the production URL in cv.json.
 const canonicalUrl = absoluteUrl(Astro.url.pathname);
@@ -98,6 +101,7 @@ const imageAlt = `Avatar de ${name}`;
 		<div class="absolute top-0 -z-10 h-full w-full print:hidden">
 			<div class="bg-skin-hue/10 absolute bottom-auto left-[20%] right-auto top-0 h-[200px] w-[200px] -translate-x-[30%] translate-y-[20%] rounded-full blur-[80px] invert-0 dark:bg-white/5"></div>
 		</div>
+		<SiteHeader width={width} />
 		<slot />
 		<style is:global>
 			@reference "../styles/global.css";
