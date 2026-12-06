@@ -11,15 +11,20 @@ interface Props {
 	description?: string;
 	/** Width of the navigation bar, to line up with the page content. */
 	width?: "wide" | "narrow";
+	/** Link preview image; defaults to the square avatar. */
+	image?: { src: string; alt: string; width: number; height: number };
+	/** Marks the page as an article (Open Graph `article` type and its dates and tags). */
+	article?: { publishedTime: Date; modifiedTime?: Date; tags?: readonly string[] };
 }
 
-const { name, image, summary, theme } = basics;
-const { title, description = summary, width = "wide" } = Astro.props;
+const { name, image: avatar, summary, theme } = basics;
+const { title, description = summary, width = "wide", image, article } = Astro.props;
 
 // Absolute URLs for crawlers and link previews, based on the production URL in cv.json.
 const canonicalUrl = absoluteUrl(Astro.url.pathname);
-const imageUrl = absoluteUrl(image);
-const imageAlt = `Avatar de ${name}`;
+const preview = image ?? { src: avatar, alt: `Avatar de ${name}`, width: 512, height: 512 };
+const imageUrl = absoluteUrl(preview.src);
+const imageAlt = preview.alt;
 ---
 
 <!doctype html>
@@ -33,21 +38,31 @@ const imageAlt = `Avatar de ${name}`;
 		<link rel="canonical" href={canonicalUrl} />
 		<link rel="sitemap" href="/sitemap.xml" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="preload" as="image" href={image} />
+		<link rel="preload" as="image" href={avatar} />
 
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={article ? "article" : "website"} />
 		<meta property="og:locale" content="es_PE" />
 		<meta property="og:site_name" content={name} />
 		<meta property="og:url" content={canonicalUrl} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={imageUrl} />
-		<meta property="og:image:width" content="512" />
-		<meta property="og:image:height" content="512" />
+		<meta property="og:image:width" content={String(preview.width)} />
+		<meta property="og:image:height" content={String(preview.height)} />
 		<meta property="og:image:alt" content={imageAlt} />
+		{
+			article && (
+				<>
+					<meta property="article:published_time" content={article.publishedTime.toISOString()} />
+					{article.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime.toISOString()} />}
+					<meta property="article:author" content={absoluteUrl("/")} />
+					{article.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
+				</>
+			)
+		}
 
-		<!-- Square avatar: the "summary" card shows it uncropped. -->
-		<meta name="twitter:card" content="summary" />
+		<!-- The square avatar fits the "summary" card uncropped; wide images get the large card. -->
+		<meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={imageUrl} />
