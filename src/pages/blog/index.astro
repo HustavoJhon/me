@@ -3,21 +3,19 @@ import Layout from "@/layouts/Layout.astro";
 import KeyboardManager from "@/components/KeyboardManager.astro";
 import PostItem from "@/components/blog/PostItem.astro";
 import { getPosts } from "@/lib/blog/collection";
-
-import { basics } from "@cv";
+import { BLOG } from "@/lib/site";
 
 const posts = await getPosts();
 
 // Newest year first; posts are already sorted newest first.
 const byYear = Map.groupBy(posts, (post) => post.data.pubDate.getUTCFullYear());
-const description = "Artículos sobre programación, arquitectura de software, Linux, Rust, desarrollo web y lo que aprendo construyendo mis proyectos.";
 ---
 
-<Layout title={`Blog de ${basics.name}`} description={description} width="narrow">
+<Layout title={BLOG.title} description={BLOG.description} width="narrow">
 	<main id="contenido" class="relative mx-auto w-full max-w-4xl px-5 pt-8 pb-12 sm:px-8 sm:pt-10 sm:pb-16 md:px-16">
 		<header data-reveal class="flex flex-col gap-4 border-b border-skin-muted pb-8">
 			<h1 class="text-3xl leading-tight sm:text-4xl">Blog</h1>
-			<p class="max-w-2xl text-base">{description}</p>
+			<p class="max-w-2xl text-base">{BLOG.description}</p>
 		</header>
 
 		{
