@@ -39,7 +39,8 @@ const imageAlt = preview.alt;
 		<link rel="sitemap" href="/sitemap.xml" />
 		<link rel="alternate" type="application/rss+xml" title={BLOG.title} href="/rss.xml" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="preload" as="image" href={avatar} />
+		<!-- The avatar is only shown, above the fold, on the home page. -->
+		{Astro.url.pathname === "/" && <link rel="preload" as="image" href={avatar} />}
 
 		<meta property="og:type" content={article ? "article" : "website"} />
 		<meta property="og:locale" content="es_PE" />
