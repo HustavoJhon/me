@@ -69,7 +69,8 @@ interface Volunteer {
 
 interface Skills {
   name: string;
-  level: string;
+  /** Self-assessed level; optional, and not shown on the site. */
+  level?: string;
   keywords: Array<string>;
   category: string;
 }

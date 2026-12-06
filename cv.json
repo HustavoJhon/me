@@ -187,90 +187,43 @@
     }
   ],
   "skills": [
-    {
-      "name": "C#",
-      "level": "Intermediate",
-      "keywords": [".NET", "REST APIs", "Backend"],
-      "category": "Lenguajes"
-    },
-    {
-      "name": "Java",
-      "level": "Intermediate",
-      "keywords": ["Spring Boot", "Backend", "POO"],
-      "category": "Lenguajes"
-    },
-    {
-      "name": "JavaScript",
-      "level": "Intermediate",
-      "keywords": ["Web Development", "Frontend", "Backend"],
-      "category": "Lenguajes"
-    },
-    {
-      "name": "Python",
-      "level": "Beginner",
-      "keywords": ["Scripting", "Automation"],
-      "category": "Lenguajes"
-    },
-    {
-      "name": "Go",
-      "level": "Beginner",
-      "keywords": ["Backend", "Concurrencia"],
-      "category": "Lenguajes"
-    },
-    {
-      "name": "Shell",
-      "level": "Intermediate",
-      "keywords": ["Linux", "Terminal", "Scripting"],
-      "category": "Lenguajes"
-    },
-    {
-      "name": ".NET",
-      "level": "Intermediate",
-      "keywords": ["C#", "Arquitectura Hexagonal"],
-      "category": "Backend"
-    },
-    {
-      "name": "Laravel",
-      "level": "Intermediate",
-      "keywords": ["PHP", "Blade", "MVC"],
-      "category": "Backend"
-    },
-    {
-      "name": "MySQL",
-      "level": "Intermediate",
-      "keywords": ["SQL", "Bases de Datos"],
-      "category": "Backend"
-    },
-    {
-      "name": "Vue",
-      "level": "Beginner",
-      "keywords": ["Frontend", "SPA", "JavaScript"],
-      "category": "Frontend"
-    },
-    {
-      "name": "Astro",
-      "level": "Beginner",
-      "keywords": ["Static Site", "Frontend"],
-      "category": "Frontend"
-    },
-    {
-      "name": "Docker",
-      "level": "Beginner",
-      "keywords": ["Contenedores", "DevOps"],
-      "category": "DevOps"
-    },
-    {
-      "name": "Git",
-      "level": "Intermediate",
-      "keywords": ["Version Control", "GitHub"],
-      "category": "Herramientas"
-    },
-    {
-      "name": "Linux",
-      "level": "Intermediate",
-      "keywords": ["Debian", "Terminal", "Dotfiles"],
-      "category": "Herramientas"
-    }
+    { "name": "Rust", "category": "Lenguajes", "keywords": ["Ratatui", "SQLite", "CLI y TUI"] },
+    { "name": "TypeScript", "category": "Lenguajes", "keywords": ["React", "Hono", "Bun"] },
+    { "name": "C#", "level": "Intermediate", "category": "Lenguajes", "keywords": [".NET", "REST APIs", "Backend"] },
+    { "name": "Python", "level": "Beginner", "category": "Lenguajes", "keywords": ["FastAPI", "Polars", "Scripting", "Automation"] },
+    { "name": "PHP", "category": "Lenguajes", "keywords": ["Laravel", "Livewire"] },
+    { "name": "JavaScript", "level": "Intermediate", "category": "Lenguajes", "keywords": ["Web Development", "Frontend", "Backend"] },
+    { "name": "Java", "level": "Intermediate", "category": "Lenguajes", "keywords": ["Spring Boot", "Backend", "POO"] },
+    { "name": "Go", "level": "Beginner", "category": "Lenguajes", "keywords": ["Backend", "Concurrencia"] },
+    { "name": "C++", "category": "Lenguajes", "keywords": ["Algoritmos", "Estructuras de datos"] },
+    { "name": "Shell", "level": "Intermediate", "category": "Lenguajes", "keywords": ["Linux", "Terminal", "Scripting"] },
+
+    { "name": ".NET", "level": "Intermediate", "category": "Backend", "keywords": ["C#", "Arquitectura Hexagonal"] },
+    { "name": "Laravel", "level": "Intermediate", "category": "Backend", "keywords": ["PHP", "Livewire", "Blade", "MVC"] },
+    { "name": "FastAPI", "category": "Backend", "keywords": ["Python", "Pydantic"] },
+    { "name": "Hono", "category": "Backend", "keywords": ["Bun", "REST APIs"] },
+    { "name": "Bun", "category": "Backend", "keywords": ["Monorepos", "bun:sqlite"] },
+    { "name": "Node.js", "category": "Backend", "keywords": ["Tooling", "Scripts"] },
+
+    { "name": "React", "category": "Frontend", "keywords": ["TanStack Router", "TanStack Query"] },
+    { "name": "Astro", "level": "Beginner", "category": "Frontend", "keywords": ["Static Site", "Frontend"] },
+    { "name": "Tailwind CSS", "category": "Frontend", "keywords": ["Diseño responsive"] },
+    { "name": "TanStack", "category": "Frontend", "keywords": ["Router", "Query"] },
+    { "name": "Vite", "category": "Frontend", "keywords": ["React", "Laravel"] },
+    { "name": "Vue", "level": "Beginner", "category": "Frontend", "keywords": ["Frontend", "SPA", "JavaScript"] },
+
+    { "name": "PostgreSQL", "category": "Bases de datos", "keywords": ["Drizzle ORM", "Migraciones"] },
+    { "name": "SQLite", "category": "Bases de datos", "keywords": ["FTS5", "SQLx", "Drizzle ORM"] },
+    { "name": "MySQL", "level": "Intermediate", "category": "Bases de datos", "keywords": ["SQL", "Bases de Datos"] },
+    { "name": "Supabase", "category": "Bases de datos", "keywords": ["PostgreSQL", "RLS", "Auth"] },
+
+    { "name": "Git", "level": "Intermediate", "category": "Herramientas", "keywords": ["Version Control", "GitHub"] },
+    { "name": "GitHub", "category": "Herramientas", "keywords": ["GitHub Actions", "GitHub API"] },
+    { "name": "Docker", "level": "Beginner", "category": "Herramientas", "keywords": ["Contenedores", "DevOps"] },
+    { "name": "Linux", "level": "Intermediate", "category": "Herramientas", "keywords": ["Terminal", "Dotfiles"] },
+    { "name": "Arch Linux", "category": "Herramientas", "keywords": ["Omarchy", "Hyprland"] },
+    { "name": "Debian", "category": "Herramientas", "keywords": ["Dotfiles"] },
+    { "name": "Vercel", "category": "Herramientas", "keywords": ["Despliegue continuo"] }
   ],
   "languages": [
     {
