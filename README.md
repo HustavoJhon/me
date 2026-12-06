@@ -21,7 +21,7 @@
 
 </div>
 
-Static site built with Astro 7 and Tailwind CSS 4. All content comes from `cv.json`; the page also prints as a CV.
+Static site built with Astro 7 and Tailwind CSS 4: a home page that also prints as a CV, a curated projects page and a Markdown blog. CV content comes from `cv.json`, projects from `src/data/projects.ts` and articles from `src/content/blog/`.
 
 ## Getting started
 
@@ -35,6 +35,21 @@ pnpm dev        # http://localhost:4321
 ### Content
 
 Edit `cv.json`. Certificates listed there link to PDFs in `public/certificates/`; keep each entry's title, issuer and date identical to what is printed on the certificate.
+
+### Projects
+
+Projects live in `src/data/projects.ts`, a typed list curated by hand from public GitHub repositories. Nothing is fetched from GitHub at build time. To add one, append an entry:
+
+- `tech` takes technology ids from `src/lib/tech/index.ts`; an unknown id fails `astro check`.
+- `image` must be a real screenshot of the project, saved as WebP in `public/projects/` (about 960 px wide).
+- `demo` only for a deployment that is online; `status` only when the repository states it, with `source` pointing there.
+- `featured: true` puts the project first on `/projects` and on the home page (the first four).
+
+Do not add star counts or other figures that go stale. `pnpm test` checks ids, links, images and technologies.
+
+### Technology logos
+
+`src/lib/tech/index.ts` is the single registry of technologies shown in skills, work experience and projects. Logos come from [Simple Icons](https://simpleicons.org) (CC0); C# and Java, which Simple Icons no longer ships, come from [Devicon](https://devicon.dev) (MIT) in `src/lib/tech/devicon.ts`. Logos are monochrome and take their brand colour on hover, only where that colour has 3:1 contrast on the Gruvbox background. Skills in `cv.json` are matched to logos by name or alias.
 
 ### Colour themes
 
