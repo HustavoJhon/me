@@ -188,8 +188,10 @@ const isPdf = (url: string) => url.toLowerCase().endsWith(".pdf");
 			@apply m-0 flex-col gap-0.5 overflow-visible p-0;
 		}
 
+		/* A certificate never splits across pages (its lines would overlap the next one). */
 		.cert-item {
 			@apply w-auto;
+			break-inside: avoid;
 		}
 
 		.cert-card {
