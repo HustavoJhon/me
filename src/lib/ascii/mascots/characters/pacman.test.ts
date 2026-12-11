@@ -1,9 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BODY_RAMP, CHOMP_PERIOD, KIND, MOUTH_RAMP, STATIC_TIME, TRAIL_RAMP, createBuffer, frameToLines, frameToRuns, poseAt, renderFrame } from "./render.ts";
+import { createBuffer, frameToLines, frameToRuns, renderMascot, type FrameBuffer } from "../engine.ts";
+import { INK as KIND } from "../types.ts";
+import { BODY_RAMP, CHOMP_PERIOD, MOUTH_RAMP, TRAIL_RAMP, pacman, poseAt } from "./pacman.ts";
 
-const COLS = 56;
-const ROWS = 24;
+const STATIC_TIME = pacman.staticTime;
+const renderFrame = (buf: FrameBuffer, t: number) => renderMascot(buf, pacman, t);
+
+const { cols: COLS, rows: ROWS } = pacman.grid;
 const count = (t: number, kind: number) => renderFrame(createBuffer(COLS, ROWS), t).kinds.filter((k) => k === kind).length;
 
 test("the same time always renders the same frame", () => {
@@ -24,7 +28,7 @@ test("the body stays round and inside the frame", () => {
 	const buf = renderFrame(createBuffer(COLS, ROWS), STATIC_TIME);
 	let top = ROWS, bottom = -1, left = COLS, right = -1;
 	buf.kinds.forEach((kind, k) => {
-		if (kind !== KIND.body && kind !== KIND.mouth && kind !== KIND.eye) return;
+		if (kind !== KIND.body && kind !== KIND.detail && kind !== KIND.eye) return;
 		const i = k % COLS, j = Math.floor(k / COLS);
 		top = Math.min(top, j);
 		bottom = Math.max(bottom, j);
@@ -40,11 +44,11 @@ test("the body stays round and inside the frame", () => {
 test("the mouth opens and closes with the bite", () => {
 	assert.ok(poseAt(0).jaw < 0.05);
 	assert.ok(poseAt(CHOMP_PERIOD / 2).jaw > 0.6);
-	assert.ok(count(CHOMP_PERIOD * 4.5, KIND.mouth) > count(CHOMP_PERIOD * 4, KIND.mouth) + 20);
+	assert.ok(count(CHOMP_PERIOD * 4.5, KIND.detail) > count(CHOMP_PERIOD * 4, KIND.detail) + 20);
 });
 
 test("pellets and the trail are visible", () => {
-	assert.ok(count(STATIC_TIME, KIND.pellet) >= 2);
+	assert.ok(count(STATIC_TIME, KIND.particle) >= 2);
 	assert.ok(count(STATIC_TIME, KIND.trail) >= 3);
 	assert.ok(count(STATIC_TIME, KIND.eye) >= 1, "an eye is visible");
 });

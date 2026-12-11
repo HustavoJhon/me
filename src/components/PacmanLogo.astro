@@ -1,6 +1,6 @@
 ---
 /**
- * Personal logo: a 3D Pac-Man made of characters (src/lib/pacman/render.ts).
+ * Personal logo: a 3D Pac-Man made of characters (src/lib/ascii/mascots/characters/pacman.ts).
  *
  * The build renders one frame as coloured text, so the logo is there without JavaScript,
  * without canvas and under reduced motion. When canvas works, a script swaps in the animated
@@ -8,14 +8,16 @@
  * devices, with fewer cells), and starts paused when the visitor prefers reduced motion.
  * The pause button covers WCAG 2.2.2 (pause, stop, hide).
  */
-import { KIND, STATIC_TIME, createBuffer, frameToRuns, renderFrame } from "@/lib/pacman/render";
+import { createBuffer, frameToRuns, renderMascot } from "@/lib/ascii/mascots/engine";
+import { pacman } from "@/lib/ascii/mascots/characters/pacman";
+import { INK as KIND } from "@/lib/ascii/mascots/types";
 
 const COLS = 56;
 const ROWS = 24;
-const CLASS: Record<number, string> = { [KIND.body]: "b", [KIND.mouth]: "m", [KIND.pellet]: "p", [KIND.trail]: "t" };
+const CLASS: Record<number, string> = { [KIND.body]: "b", [KIND.detail]: "m", [KIND.particle]: "p", [KIND.trail]: "t" };
 
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const staticHtml = frameToRuns(renderFrame(createBuffer(COLS, ROWS), STATIC_TIME))
+const staticHtml = frameToRuns(renderMascot(createBuffer(COLS, ROWS), pacman, pacman.staticTime))
 	.map((runs) => runs.map(({ text, kind, level }) => (CLASS[kind] ? `<span class="${CLASS[kind]}${level}">${escape(text)}</span>` : escape(text))).join(""))
 	.join("\n");
 ---
@@ -32,7 +34,9 @@ const staticHtml = frameToRuns(renderFrame(createBuffer(COLS, ROWS), STATIC_TIME
 </figure>
 
 <script>
-	import { KIND, STATIC_TIME, createBuffer, renderFrame, shadeLevel, SHADE_LEVELS, type FrameBuffer } from "@/lib/pacman/render";
+	import { createBuffer, renderMascot, shadeLevel, SHADE_LEVELS, type FrameBuffer } from "@/lib/ascii/mascots/engine";
+	import { pacman } from "@/lib/ascii/mascots/characters/pacman";
+	import { INK as KIND } from "@/lib/ascii/mascots/types";
 
 	const CELL_ASPECT = 2; // line-height 1.2 / glyph advance 0.6
 
@@ -61,8 +65,8 @@ const staticHtml = frameToRuns(renderFrame(createBuffer(COLS, ROWS), STATIC_TIME
 			const levels = Array.from({ length: SHADE_LEVELS }, (_, l) => l / (SHADE_LEVELS - 1));
 			palette = {
 				[KIND.body]: levels.map((f) => `rgb(${lo.map((c, i) => Math.round(c + (hi[i] - c) * f)).join(",")})`),
-				[KIND.mouth]: levels.map((f) => `rgba(${rgb("--pac-mouth")}, ${0.55 + 0.45 * f})`),
-				[KIND.pellet]: levels.map(() => `rgb(${rgb("--color-text-base")})`),
+				[KIND.detail]: levels.map((f) => `rgba(${rgb("--pac-mouth")}, ${0.55 + 0.45 * f})`),
+				[KIND.particle]: levels.map(() => `rgb(${rgb("--color-text-base")})`),
 				[KIND.trail]: levels.map((f) => `rgba(${rgb("--pac-trail")}, ${0.25 + 0.75 * f})`),
 			};
 		};
@@ -82,13 +86,13 @@ const staticHtml = frameToRuns(renderFrame(createBuffer(COLS, ROWS), STATIC_TIME
 			ctx.textBaseline = "middle";
 		};
 
-		let time = STATIC_TIME;
+		let time = pacman.staticTime;
 		const draw = () => {
-			renderFrame(buf, time, { cellAspect: CELL_ASPECT });
+			renderMascot(buf, pacman, time, { cellAspect: CELL_ASPECT });
 			ctx.clearRect(0, 0, canvas.width, canvas.height);
 			const { chars, kinds, shade } = buf;
 			// Group by colour: one fillStyle change per bucket, not per cell.
-			for (const kind of [KIND.trail, KIND.pellet, KIND.mouth, KIND.body]) {
+			for (const kind of [KIND.trail, KIND.particle, KIND.detail, KIND.body]) {
 				for (let level = 0; level < SHADE_LEVELS; level++) {
 					ctx.fillStyle = palette[kind][level];
 					for (let k = 0; k < chars.length; k++) {
