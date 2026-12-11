@@ -59,4 +59,59 @@
 	--background-color-skin-button-muted: rgb(var(--color-button-muted));
 
 	--ring-color-skin-fill: rgb(var(--color-fill));
+
+	--color-term-yellow: rgb(var(--term-yellow));
+	--color-term-orange: rgb(var(--term-orange));
+	--color-term-green: rgb(var(--term-green));
+	--color-term-aqua: rgb(var(--term-aqua));
+	--color-term-blue: rgb(var(--term-blue));
+	--color-term-red: rgb(var(--term-red));
+	--color-term-purple: rgb(var(--term-purple));
+	--color-term-frame: rgb(var(--term-frame));
+	--color-term-soft: rgb(var(--term-soft));
+}
+
+/*
+ * Terminal tokens: the ANSI-style colours of the ASCII interface (prompts, status lines,
+ * frames, the Pac-Man logo). Gruvbox hard palette; in the light theme the yellow, green and
+ * aqua tones are darkened so every one of them reaches WCAG AA (4.5:1) as text on the fill
+ * and on the soft panel. Frames are decorative and stay at 3:1. RGB triplets, as in themes.css.
+ */
+@layer base {
+	:root {
+		--term-yellow: 143, 92, 15; /* #8f5c0f */
+		--term-orange: 175, 58, 3; /* #af3a03 */
+		--term-green: 102, 98, 11; /* #66620b */
+		--term-aqua: 54, 102, 74; /* #36664a */
+		--term-blue: 7, 102, 120; /* #076678 */
+		--term-red: 157, 0, 6; /* #9d0006 */
+		--term-purple: 143, 63, 113; /* #8f3f71 */
+		--term-frame: 146, 131, 116; /* #928374 */
+		--term-soft: 242, 229, 188; /* #f2e5bc, panels */
+		/* Pac-Man: body light to shadow, mouth, eye. Graphics only (3:1). */
+		--pac-hi: 181, 118, 20;
+		--pac-lo: 121, 79, 13;
+		--pac-mouth: 157, 0, 6;
+		--pac-trail: 146, 131, 116;
+
+		/* Grid of the ASCII interface: one character cell. */
+		--cell-w: 1ch;
+		--frame-lh: 1.25;
+	}
+
+	.dark {
+		--term-yellow: 250, 189, 47; /* #fabd2f */
+		--term-orange: 254, 128, 25; /* #fe8019 */
+		--term-green: 184, 187, 38; /* #b8bb26 */
+		--term-aqua: 142, 192, 124; /* #8ec07c */
+		--term-blue: 131, 165, 152; /* #83a598 */
+		--term-red: 234, 105, 98; /* #ea6962, 4.7:1 on the soft panel */
+		--term-purple: 211, 134, 155; /* #d3869b */
+		--term-frame: 124, 111, 100; /* #7c6f64 */
+		--term-soft: 40, 40, 40; /* #282828 */
+		--pac-hi: 250, 189, 47;
+		--pac-lo: 152, 104, 22;
+		--pac-mouth: 251, 73, 52;
+		--pac-trail: 146, 131, 116;
+	}
 }
