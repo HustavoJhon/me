@@ -390,6 +390,40 @@
 		font-weight: 700;
 	}
 
+	/* List with ASCII markers: "- item", wrapped lines hang under the text. */
+	.dash-list > li {
+		position: relative;
+		padding-left: 2ch;
+	}
+
+	.dash-list > li::before {
+		content: "-";
+		content: "-" / "";
+		position: absolute;
+		left: 0;
+		color: rgb(var(--color));
+	}
+
+	/* Post metadata line: "2026-12-05 │ 4 min de lectura │ [ borrador ]". */
+	.post-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 1ch;
+		margin: 0;
+		font-size: 0.75rem;
+		color: rgb(var(--color-text-muted));
+	}
+
+	.post-meta__sep {
+		color: rgb(var(--term-frame));
+	}
+
+	.post-meta__draft {
+		font-weight: 700;
+		color: rgb(var(--term-orange));
+	}
+
 	/* Blinking block cursor after a prompt. */
 	.cursor::after {
 		content: "█";

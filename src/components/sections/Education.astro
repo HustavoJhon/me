@@ -46,12 +46,8 @@ const isPdf = (url: string) => url.toLowerCase().endsWith(".pdf");
 
 				return (
 					<li class="flex gap-3">
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 hidden size-5 shrink-0 text-skin-hue sm:block print:hidden" aria-hidden="true">
-							<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
-							<path d="M22 10v6" />
-							<path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
-						</svg>
-						<div class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+<span class="hidden shrink-0 text-term-yellow sm:inline print:hidden" aria-hidden="true">▸</span>
+						<div class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 print:flex-col print:gap-0">
 							<div class="min-w-0">
 								<h3 class="font-medium">
 									{url ? (
@@ -64,7 +60,7 @@ const isPdf = (url: string) => url.toLowerCase().endsWith(".pdf");
 								</h3>
 								<p>{[studyType, area].filter(Boolean).join(" · ")}</p>
 							</div>
-							<p class="shrink-0 text-xs tabular-nums">{years}</p>
+							<p class="shrink-0 text-xs text-term-yellow tabular-nums print:text-skin-muted">{years}</p>
 						</div>
 					</li>
 				);
@@ -155,7 +151,7 @@ const isPdf = (url: string) => url.toLowerCase().endsWith(".pdf");
 	}
 
 	.certs-track:focus-visible {
-		@apply rounded-md ring-2 ring-skin-hue;
+		@apply ring-2 ring-skin-hue;
 	}
 
 	.cert-item {
@@ -163,11 +159,11 @@ const isPdf = (url: string) => url.toLowerCase().endsWith(".pdf");
 	}
 
 	.cert-card {
-		@apply flex h-full items-start gap-2.5 rounded-lg bg-skin-button-muted/50 p-3 ring-1 ring-skin-muted transition-colors hover:ring-skin-hue/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-skin-hue;
+		@apply flex h-full items-start gap-2.5 bg-term-soft p-3 ring-1 ring-term-frame/50 transition-colors hover:ring-skin-hue/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-skin-hue;
 	}
 
 	.cert-icon {
-		@apply flex size-8 shrink-0 items-center justify-center rounded-md bg-skin-hue/10 text-skin-hue;
+		@apply flex size-8 shrink-0 items-center justify-center border border-term-frame/50 text-skin-hue;
 	}
 
 	.cert-icon :global(svg) {
@@ -180,11 +176,11 @@ const isPdf = (url: string) => url.toLowerCase().endsWith(".pdf");
 	}
 
 	.cert-badge {
-		@apply ml-1 rounded-sm border border-skin-hue/30 px-1 text-[0.625rem] font-semibold uppercase tracking-wide text-skin-hue;
+		@apply ml-1 border border-skin-hue/40 px-1 text-[0.625rem] font-semibold uppercase tracking-wide text-skin-hue;
 	}
 
 	.certs-nav {
-		@apply inline-flex size-8 items-center justify-center rounded-md text-skin-muted ring-1 ring-skin-muted transition-colors hover:text-skin-hue disabled:cursor-not-allowed disabled:opacity-40;
+		@apply inline-flex size-8 items-center justify-center text-skin-muted ring-1 ring-term-frame transition-colors hover:text-skin-hue disabled:cursor-not-allowed disabled:opacity-40;
 	}
 
 	@media print {

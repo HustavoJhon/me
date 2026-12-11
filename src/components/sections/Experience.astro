@@ -16,17 +16,17 @@ interface Props {
 		{
 			work.map(({ name, startDate, endDate, position, summary, responsibilities, achievements, url, skills, location, location_type }) => {
 				const startYear = yearOf(startDate);
-				const endYear = endDate != null ? yearOf(endDate) : "Presente";
+				const endYear = endDate != null ? yearOf(endDate) : "presente";
 				const place = [location, location_type].filter(Boolean).join(" · ");
 
 				return (
 					<li class="grid gap-x-6 gap-y-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] print:grid-cols-1 print:gap-1">
-						<p class="text-xs font-semibold uppercase tracking-wide text-skin-muted sm:pt-1.5">
-							<time datetime={startDate}>{startYear}</time> – {endDate ? <time datetime={endDate}>{endYear}</time> : endYear}
+						<p class="text-xs font-semibold tracking-wide text-term-yellow sm:pt-1.5">
+							<time datetime={startDate}>{startYear}</time> <span aria-hidden="true">→</span><span class="sr-only">–</span> {endDate ? <time datetime={endDate}>{endYear}</time> : endYear}
 						</p>
 
-						<div class="relative border-l border-skin-muted pl-5 sm:pl-6 print:border-none print:pl-0">
-							<span class="absolute -left-[5px] top-2 size-[9px] rounded-full bg-skin-hue ring-4 ring-skin-fill print:hidden" aria-hidden="true" />
+						<div class="relative border-l border-term-frame pl-5 sm:pl-6 print:border-none print:pl-0">
+							<span class="timeline-node print:hidden" aria-hidden="true">■</span>
 
 							<h3 class="text-lg leading-snug print:text-base">
 								{position}{" "}
@@ -51,7 +51,7 @@ interface Props {
 								{responsibilities?.length > 0 && (
 									<div>
 										<h4 class="mb-1.5 text-sm font-medium">Responsabilidades</h4>
-										<ul class="bullets">
+										<ul class="bullets dash-list">
 											{responsibilities.map((item) => (
 												<li>{item}</li>
 											))}
@@ -62,7 +62,7 @@ interface Props {
 								{achievements?.length > 0 && (
 									<div>
 										<h4 class="mb-1.5 text-sm font-medium">Logros</h4>
-										<ul class="bullets">
+										<ul class="bullets dash-list">
 											{achievements.map((item) => (
 												<li>{item}</li>
 											))}
@@ -90,10 +90,20 @@ interface Props {
 	@reference "../../styles/global.css";
 
 	.bullets {
-		@apply ml-4 flex list-disc flex-col gap-1.5 text-skin-muted;
+		@apply flex flex-col gap-1.5 text-skin-muted;
 	}
 
-	.bullets li::marker {
-		@apply text-skin-hue;
+	.timeline-node {
+		@apply absolute top-0.5 -left-[0.5ch] bg-skin-fill text-sm leading-none text-skin-hue;
+	}
+
+	h4 {
+		@apply text-xs font-bold tracking-wide text-term-aqua uppercase;
+	}
+
+	h4::before {
+		content: "## ";
+		content: "## " / "";
+		@apply text-term-frame;
 	}
 </style>

@@ -298,13 +298,13 @@ const profileUrl = `https://github.com/${username}`;
 		--cell-max: 15px;
 		--gap: 3px;
 		--label-w: 1.75rem;
-		--c0: rgb(var(--color-button-muted));
+		--c0: color-mix(in srgb, rgb(var(--term-frame)) 28%, rgb(var(--color-fill)));
 		--c4: rgb(var(--color));
 		position: relative;
 	}
 
 	:global(.dark) .contrib {
-		--c0: rgb(var(--muted));
+		--c0: color-mix(in srgb, rgb(var(--term-frame)) 38%, rgb(var(--color-fill)));
 	}
 
 	@media (min-width: 640px) {
@@ -319,15 +319,16 @@ const profileUrl = `https://github.com/${username}`;
 	}
 
 	.contrib-year {
-		@apply inline-flex min-h-9 shrink-0 items-center rounded-md px-3 text-sm tabular-nums text-skin-muted transition-colors hover:bg-skin-hue/10 hover:text-skin-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-skin-hue;
+		@apply inline-flex min-h-9 shrink-0 items-center px-3 text-sm tabular-nums text-skin-muted transition-colors hover:bg-skin-hue/10 hover:text-skin-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-skin-hue;
 	}
 
+	/* Selected year in reverse video, like the active window in the header. */
 	.contrib-year[aria-selected="true"] {
-		@apply bg-skin-hue/15 font-semibold text-skin-base;
+		@apply bg-skin-button-accent font-bold text-skin-inverted hover:bg-skin-button-accent hover:text-skin-inverted;
 	}
 
 	.contrib-panel {
-		@apply mt-3 rounded-lg p-3 ring-1 ring-skin-muted sm:p-4;
+		@apply mt-3 border border-dashed border-term-frame p-3 sm:p-4;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -381,7 +382,7 @@ const profileUrl = `https://github.com/${username}`;
 
 	/* Keyboard focus: highlight the panel border plus the active day (an outline would cover month labels). */
 	.contrib-panel:has([data-days]:focus-visible) {
-		@apply ring-2 ring-skin-hue;
+		@apply border-solid border-skin-hue;
 	}
 
 	.contrib-wd {
@@ -392,7 +393,7 @@ const profileUrl = `https://github.com/${username}`;
 	.contrib-legend {
 		display: block;
 		aspect-ratio: 1;
-		border-radius: 2px;
+		border-radius: 0;
 		background: var(--c0);
 		outline: 1px solid rgb(0 0 0 / 0.05);
 		outline-offset: -1px;
@@ -440,6 +441,6 @@ const profileUrl = `https://github.com/${username}`;
 	}
 
 	.contrib-tip {
-		@apply pointer-events-none absolute left-0 top-0 z-20 max-w-[16rem] whitespace-nowrap rounded-md bg-skin-button-accent px-2.5 py-1.5 text-xs text-skin-inverted shadow-lg;
+		@apply pointer-events-none absolute left-0 top-0 z-20 max-w-[16rem] whitespace-nowrap bg-skin-button-accent px-2.5 py-1.5 text-xs text-skin-inverted shadow-lg;
 	}
 </style>

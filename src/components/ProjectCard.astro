@@ -119,7 +119,7 @@ const titleId = `project-${id}`;
 
 			{
 				showHighlights && highlights.length > 0 && (
-					<ul class="project-card__highlights">
+					<ul class="project-card__highlights dash-list">
 						{highlights.map((highlight) => (
 							<li>{highlight}</li>
 						))}
@@ -257,16 +257,6 @@ const titleId = `project-${id}`;
 
 	.project-card__highlights {
 		@apply flex flex-col gap-1 text-sm text-skin-muted;
-	}
-
-	.project-card__highlights li {
-		@apply relative pl-[2ch];
-	}
-
-	.project-card__highlights li::before {
-		content: "-";
-		content: "-" / "";
-		@apply absolute left-0 text-skin-hue;
 	}
 
 	.project-card__footer {
