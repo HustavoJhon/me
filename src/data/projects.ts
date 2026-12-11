@@ -5,7 +5,9 @@
  * (README, manifests, topics) and should be re-checked when a project changes. Do not add
  * star counts, metrics or demos that cannot be verified. To add a project, append an entry;
  * `tech` ids come from src/lib/tech/index.ts and images live in public/projects/.
+ * `mascot` is optional and decorative: use it sparingly, where the character fits the project.
  */
+import type { MascotInput } from "../lib/ascii/mascots/registry.ts";
 import type { TechId } from "../lib/tech/index.ts";
 
 export const PROJECT_CATEGORIES = ["Terminal y CLI", "Web", "Ciencia de datos", "Plantillas y entorno", "Académico"] as const;
@@ -38,6 +40,11 @@ export interface Project {
 	status?: { label: string; source: string };
 	/** Featured projects are listed first and on the home page. */
 	featured?: boolean;
+	/**
+	 * ASCII mascot shown in the card's preview strip when there is no screenshot (a real image
+	 * always wins): an id such as "pacman", or a full configuration.
+	 */
+	mascot?: MascotInput;
 }
 
 const GITHUB = "https://github.com/HustavoJhon";
@@ -135,6 +142,7 @@ export const projects: Project[] = [
 		tech: ["rust", "ratatui", "sqlite"],
 		repo: `${GITHUB}/basic`,
 		featured: true,
+		mascot: "pacman",
 	},
 	{
 		id: "wasiyuq",

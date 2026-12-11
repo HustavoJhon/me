@@ -19,10 +19,15 @@ interface Props {
 	defaults?: Partial<Omit<MascotConfig, "character">>;
 	/** Accessible name; the character's description by default. */
 	label?: string;
+	/**
+	 * For tight spots such as cards: no status line, and the pause button in the bottom right
+	 * corner of the nearest positioned container.
+	 */
+	compact?: boolean;
 	class?: string;
 }
 
-const { mascot, defaults, label, class: className } = Astro.props;
+const { mascot, defaults, label, compact = false, class: className } = Astro.props;
 const config = resolveMascot(mascot, defaults);
 const character = getMascot(config.character);
 const { cols, rows } = gridFor(character, config.density);
@@ -36,7 +41,7 @@ const staticHtml = frameToRuns(renderMascot(createBuffer(cols, rows), character,
 ---
 
 <figure
-	class:list={["mascot no-print", className]}
+	class:list={["mascot no-print", { "mascot--compact": compact }, className]}
 	data-mascot={character.id}
 	data-animate={String(config.animation)}
 	data-density={config.density}
@@ -154,6 +159,18 @@ const staticHtml = frameToRuns(renderMascot(createBuffer(cols, rows), character,
 
 	.mascot__status {
 		@apply min-w-0 truncate;
+	}
+
+	.mascot--compact .mascot__status {
+		@apply hidden;
+	}
+
+	.mascot--compact .mascot__bar {
+		@apply absolute right-0 bottom-0;
+	}
+
+	.mascot--compact .mascot__toggle {
+		@apply min-h-6 bg-skin-fill/80;
 	}
 
 	.mascot__toggle {

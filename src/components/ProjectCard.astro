@@ -16,8 +16,10 @@
  *
  * Only verified data from src/data/projects.ts: the status links to where the repository
  * states it, the demo appears only when there is one, the image is a real screenshot.
+ * Without a screenshot, the strip shows the project's mascot if it has one, or a placeholder.
  */
 import AsciiFrame from "@/components/ascii/AsciiFrame.astro";
+import Mascot from "@/components/ascii/Mascot.astro";
 import FrameDivider from "@/components/ascii/FrameDivider.astro";
 import TechIcon from "@/components/TechIcon.astro";
 import { TECH } from "@/lib/tech";
@@ -35,7 +37,7 @@ interface Props {
 }
 
 const { project, number, variant = "full", headingLevel = 3, showHighlights = true } = Astro.props;
-const { id, name, description, highlights, category, tech, repo, demo, image, status } = project;
+const { id, name, description, highlights, category, tech, repo, demo, image, status, mascot } = project;
 const stack = tech.map((techId) => TECH[techId]);
 const repoPath = new URL(repo).pathname.slice(1);
 const titleId = `project-${id}`;
@@ -86,6 +88,10 @@ const titleId = `project-${id}`;
 					<figure class="project-card__media">
 						<img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
 					</figure>
+				) : mascot ? (
+					<div class="project-card__media project-card__media--mascot">
+						<Mascot mascot={mascot} defaults={{ size: "small", density: "low" }} compact />
+					</div>
 				) : (
 					// No public screenshot: say so, rather than invent an image.
 					<div class="project-card__media project-card__media--empty" aria-hidden="true">
@@ -208,6 +214,16 @@ const titleId = `project-${id}`;
 
 	.project-card:hover .project-card__media img {
 		@apply scale-[1.02] motion-reduce:scale-100;
+	}
+
+	/* The mascot keeps its aspect and fills the strip's height (6rem less the border). */
+	.project-card__media--mascot {
+		@apply relative flex items-center justify-center bg-transparent;
+	}
+
+	.project-card__media--mascot :global(.mascot) {
+		width: calc((6rem - 2px) * var(--mascot-cols) * 0.5 / var(--mascot-rows));
+		max-width: 100%;
 	}
 
 	.project-card__media--empty {

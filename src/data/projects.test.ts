@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { HOME_PROJECTS, PROJECT_CATEGORIES, featuredProjects, projects, sortedProjects } from "./projects.ts";
 import { TECH } from "../lib/tech/index.ts";
+import { resolveMascot } from "../lib/ascii/mascots/registry.ts";
 
 const publicDir = new URL("../../public/", import.meta.url);
 
@@ -50,4 +51,10 @@ test("featured projects come first and fill the home page", () => {
 	const sorted = sortedProjects();
 	assert.deepEqual(sorted.slice(0, featured.length), featured);
 	assert.equal(sorted.length, projects.length);
+});
+
+test("project mascots are known characters, and only a few projects have one", () => {
+	const withMascot = projects.filter(({ mascot }) => mascot);
+	for (const { id, mascot } of withMascot) assert.doesNotThrow(() => resolveMascot(mascot!), `${id}: unknown mascot`);
+	assert.ok(withMascot.length <= projects.length / 3, "mascots on too many projects");
 });
