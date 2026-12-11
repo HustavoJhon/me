@@ -39,6 +39,9 @@ const imageAlt = preview.alt;
 		<link rel="sitemap" href="/sitemap.xml" />
 		<link rel="alternate" type="application/rss+xml" title={BLOG.title} href="/rss.xml" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="preload" as="font" type="font/woff2" href="/fonts/jetbrains-mono.woff2" crossorigin />
+		<meta name="theme-color" content="#1d2021" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#fbf1c7" media="(prefers-color-scheme: light)" />
 		<!-- The avatar is only shown, above the fold, on the home page. -->
 		{Astro.url.pathname === "/" && <link rel="preload" as="image" href={avatar} />}
 
