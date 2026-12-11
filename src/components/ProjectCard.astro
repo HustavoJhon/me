@@ -1,165 +1,279 @@
 ---
+/**
+ * A project as a terminal panel:
+ *
+ *   ┌─[ 01 SENTRI ]──────────── ● en desarrollo ─┐
+ *   │ screenshot                                 │
+ *   │ terminal y cli                             │
+ *   │ Rust / Ratatui / SQLite                    │
+ *   │ description                                │
+ *   ├────────────────────────────────────────────┤
+ *   │ [ código ] [ demo ↗ ]   HustavoJhon/sentri │
+ *   └────────────────────────────────────────────┘
+ *
+ * Only verified data from src/data/projects.ts: the status links to where the repository
+ * states it, the demo appears only when there is one, the image is a real screenshot.
+ */
+import AsciiFrame from "@/components/ascii/AsciiFrame.astro";
+import FrameDivider from "@/components/ascii/FrameDivider.astro";
 import TechIcon from "@/components/TechIcon.astro";
 import { TECH } from "@/lib/tech";
 import type { Project } from "@/data/projects";
 
 interface Props {
 	project: Project;
+	/** Position in the list, shown as "01". */
+	number: number;
 	/** "full" adds the preview and highlights; "compact" is a text-only card. */
 	variant?: "full" | "compact";
 	headingLevel?: 2 | 3;
 	/** Show the highlights list (off on the home page to keep it short). */
 	showHighlights?: boolean;
-	/** Show the "Destacado" badge; pointless where every card is featured. */
-	showFeaturedBadge?: boolean;
 	/** Span two grid columns, preview beside the text (from the md breakpoint). */
 	wide?: boolean;
 }
 
-const { project, variant = "full", headingLevel = 3, showHighlights = true, showFeaturedBadge = true, wide = false } = Astro.props;
-const { id, name, description, highlights, category, tech, repo, demo, image, status, featured } = project;
-const Heading = `h${headingLevel}` as const;
+const { project, number, variant = "full", headingLevel = 3, showHighlights = true, wide = false } = Astro.props;
+const { id, name, description, highlights, category, tech, repo, demo, image, status } = project;
 const stack = tech.map((techId) => TECH[techId]);
 const repoPath = new URL(repo).pathname.slice(1);
+const titleId = `project-${id}`;
 ---
 
-<article class:list={["project-card group", `project-card--${variant}`, { "project-card--wide": wide }]} data-category={category}>
-	{
-		variant === "full" &&
-			(image ? (
-				<figure class="project-card__media">
-					<img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" class="size-full object-cover object-left-top" />
-				</figure>
-			) : (
-				// No public screenshot: a typographic header instead of an invented image.
-				<div class="project-card__media project-card__media--empty" aria-hidden="true">
-					<span class="font-mono text-sm text-skin-muted">~/{id}</span>
-					<span class="flex gap-3 text-skin-hue/70">
-						{stack.slice(0, 4).map(({ icon }) => (
-							<TechIcon icon={icon} class="size-6" />
-						))}
-					</span>
-				</div>
-			))
-	}
-
-	<div class="flex flex-1 flex-col gap-3 p-5">
-		<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-skin-muted">
-			<span>{category}</span>
-			{
-				featured && showFeaturedBadge && (
-					<span class="badge">
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3" aria-hidden="true">
-							<path d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401Z" />
-						</svg>
-						Destacado
-					</span>
-				)
-			}
-			{
-				status && (
-					<a href={status.source} target="_blank" rel="noopener noreferrer" class="badge badge--status relative z-10 hover:border-skin-hue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-hue" title="Estado declarado en el repositorio">
-						<span class="size-1.5 rounded-full bg-current" aria-hidden="true" />
-						{status.label}
-						<span class="sr-only">(fuente: repositorio, se abre en una pestaña nueva)</span>
-					</a>
-				)
-			}
-		</p>
-
-		<Heading class="text-lg leading-snug">
-			<a href={repo} target="_blank" rel="noopener noreferrer" class="project-card__link">
-				{name}
-				<span class="sr-only">: código en GitHub (se abre en una pestaña nueva)</span>
-			</a>
-		</Heading>
-
-		<p class="text-sm text-skin-base">{description}</p>
-
+<AsciiFrame
+	as="article"
+	variant={variant === "full" ? "single" : "dashed"}
+	padding="sm"
+	class:list={["project-card", { "project-card--wide": wide }]}
+	data-category={category}
+	aria-labelledby={titleId}
+>
+	<Fragment slot="title">
+		<span class="project-card__number" aria-hidden="true">{String(number).padStart(2, "0")}</span>
 		{
-			showHighlights && highlights.length > 0 && (
-				<ul class="ml-4 list-disc space-y-1 text-sm text-skin-muted marker:text-skin-hue">
-					{highlights.map((highlight) => (
-						<li>{highlight}</li>
-					))}
-				</ul>
+			headingLevel === 2 ? (
+				<h2 id={titleId} class="project-card__name">
+					<a href={repo} target="_blank" rel="noopener noreferrer">
+						{name}
+						<span class="sr-only">: código en GitHub (se abre en una pestaña nueva)</span>
+					</a>
+				</h2>
+			) : (
+				<h3 id={titleId} class="project-card__name">
+					<a href={repo} target="_blank" rel="noopener noreferrer">
+						{name}
+						<span class="sr-only">: código en GitHub (se abre en una pestaña nueva)</span>
+					</a>
+				</h3>
 			)
 		}
+	</Fragment>
+	{
+		status && (
+			<a slot="meta" href={status.source} target="_blank" rel="noopener noreferrer" class="project-card__status" title="Estado declarado en el repositorio">
+				<span aria-hidden="true">● </span>
+				{status.label.toLowerCase()}
+				<span class="sr-only">(fuente: repositorio, se abre en una pestaña nueva)</span>
+			</a>
+		)
+	}
 
-		<div class="mt-auto flex flex-col gap-3 pt-2">
-			<ul class="flex flex-wrap items-center gap-x-3 gap-y-2 text-skin-muted" aria-label="Tecnologías">
+	<div class="project-card__layout">
+		{
+			variant === "full" &&
+				(image ? (
+					<figure class="project-card__media">
+						<img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+					</figure>
+				) : (
+					// No public screenshot: say so, rather than invent an image.
+					<div class="project-card__media project-card__media--empty" aria-hidden="true">
+						<span class="text-skin-muted">
+							<span class="text-term-green">$</span> ls ~/{id}
+						</span>
+						<span class="flex gap-3 text-term-frame">
+							{stack.slice(0, 4).map(({ icon }) => (
+								<TechIcon icon={icon} class="size-5" />
+							))}
+						</span>
+						<span class="text-xs text-term-frame">-- sin captura pública --</span>
+					</div>
+				))
+		}
+
+		<div class="project-card__text">
+			<p class="project-card__category">{category.toLowerCase()}</p>
+
+			<ul class="project-card__stack" aria-label="Tecnologías">
 				{
 					stack.map(({ label, icon }) => (
-						<li class="tech-brand flex" title={label}>
-							<TechIcon icon={icon} class="size-[1.125rem]" />
-							<span class="sr-only">{label}</span>
+						<li class="tech-brand" title={label}>
+							<TechIcon icon={icon} class="size-3.5" />
+							<span>{label}</span>
 						</li>
 					))
 				}
 			</ul>
 
-			<div class="flex flex-wrap items-center justify-between gap-2 border-t border-skin-muted pt-3">
-				<span class="flex min-w-0 items-center gap-1.5 font-mono text-xs text-skin-muted" aria-hidden="true">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-3.5 shrink-0">
-						<path d={TECH.github.icon.path} />
-					</svg>
-					<span class="truncate">{repoPath}</span>
-				</span>
-				{
-					demo && (
-						<a href={demo} target="_blank" rel="noopener noreferrer" class="demo-link">
-							Ver demo
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3.5" aria-hidden="true">
-								<path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z" clip-rule="evenodd" />
-							</svg>
-							<span class="sr-only">de {name} (se abre en una pestaña nueva)</span>
-						</a>
-					)
-				}
-			</div>
+			<p class="project-card__description">{description}</p>
+
+			{
+				showHighlights && highlights.length > 0 && (
+					<ul class="project-card__highlights">
+						{highlights.map((highlight) => (
+							<li>{highlight}</li>
+						))}
+					</ul>
+				)
+			}
 		</div>
 	</div>
-</article>
+
+	<FrameDivider />
+	<div class="project-card__footer">
+		<div class="flex flex-wrap gap-x-1">
+			<a href={repo} target="_blank" rel="noopener noreferrer" class="term-btn">
+				código<span class="sr-only"> de {name} en GitHub (se abre en una pestaña nueva)</span>
+			</a>
+			{
+				demo && (
+					<a href={demo} target="_blank" rel="noopener noreferrer" class="term-btn term-btn--primary">
+						demo ↗<span class="sr-only"> de {name} (se abre en una pestaña nueva)</span>
+					</a>
+				)
+			}
+		</div>
+		<span class="project-card__repo" aria-hidden="true">{repoPath}</span>
+	</div>
+</AsciiFrame>
 
 <style>
 	@reference "../styles/global.css";
 
 	.project-card {
-		@apply relative flex h-full flex-col overflow-hidden rounded-lg bg-skin-button-muted/50 shadow-xs ring-1 ring-skin-muted transition focus-within:ring-2 focus-within:ring-skin-hue hover:ring-skin-hue/60 print:break-inside-avoid;
+		@apply h-full print:break-inside-avoid;
+		grid-template-rows: auto 1fr auto;
 	}
 
-	.project-card__media {
-		@apply aspect-[16/9] overflow-hidden border-b border-skin-muted bg-[#1d2021];
+	/* The border lights up while the card is hovered or holds focus. */
+	.project-card:hover,
+	.project-card:focus-within {
+		--f-color: rgb(var(--color));
+	}
+
+	.project-card :global(.frame__body) {
+		@apply flex flex-col;
+	}
+
+	/* In a narrow border the name keeps its place and the status gives way. */
+	.project-card :global(.frame__edge > .frame__label:not(.frame__meta)) {
+		flex: none;
+		max-width: calc(100% - 4ch);
+	}
+
+	.project-card :global(.frame__edge > .frame__meta) {
+		flex: 0 1 auto;
+		min-width: 0;
+	}
+
+	.project-card__status {
+		@apply block truncate;
+	}
+
+	.project-card__number {
+		@apply mr-[1ch] text-term-yellow;
+	}
+
+	.project-card__name a {
+		@apply transition-colors hover:text-skin-hue;
+	}
+
+	.project-card__status {
+		@apply text-term-green transition-colors hover:text-skin-hue;
+	}
+
+	.project-card__layout {
+		@apply flex flex-1 flex-col gap-3;
 	}
 
 	.project-card--wide {
-		@apply md:col-span-2 md:flex-row;
+		@apply md:col-span-2;
+	}
+
+	.project-card--wide .project-card__layout {
+		@apply md:flex-row md:gap-5;
 	}
 
 	.project-card--wide .project-card__media {
-		@apply md:aspect-auto md:w-1/2 md:shrink-0 md:border-r md:border-b-0;
+		@apply md:aspect-auto md:w-1/2 md:shrink-0;
 	}
 
-	.project-card__media--empty {
-		@apply flex flex-col items-center justify-center gap-4 bg-skin-button-muted;
-		background-image: radial-gradient(rgb(var(--muted)) 1px, transparent 1px);
-		background-size: 14px 14px;
+	.project-card__media {
+		@apply m-0 aspect-video overflow-hidden border border-term-frame/60 bg-[#1d2021];
 	}
 
 	.project-card__media img {
-		@apply transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100;
+		@apply size-full object-cover object-left-top transition-transform duration-500 motion-reduce:transition-none;
 	}
 
-	/* The title link covers the whole card; other links sit above it (z-10). */
-	.project-card__link {
-		@apply outline-hidden group-hover:text-skin-hue after:absolute after:inset-0 after:rounded-lg after:content-[''];
+	.project-card:hover .project-card__media img {
+		@apply scale-[1.02] motion-reduce:scale-100;
 	}
 
-	.badge {
-		@apply inline-flex items-center gap-1 rounded-full border border-skin-hue/30 bg-skin-button-accent/10 px-2 py-0.5 font-medium text-skin-hue;
+	.project-card__media--empty {
+		@apply flex flex-col items-center justify-center gap-3 bg-term-soft text-sm;
 	}
 
-	.demo-link {
-		@apply relative z-10 inline-flex min-h-9 items-center gap-1 rounded-md bg-skin-button-accent px-3 text-xs font-medium text-skin-inverted transition-colors hover:bg-skin-button-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-hue;
+	.project-card__text {
+		@apply flex min-w-0 flex-1 flex-col gap-2;
+	}
+
+	.project-card__category {
+		@apply text-xs text-term-aqua;
+	}
+
+	.project-card__category::before {
+		content: "# ";
+		content: "# " / "";
+	}
+
+	.project-card__stack {
+		@apply flex flex-wrap items-center gap-y-1 text-xs text-skin-muted;
+	}
+
+	.project-card__stack li {
+		@apply inline-flex items-center gap-1;
+	}
+
+	.project-card__stack li + li::before {
+		content: "/";
+		content: "/" / "";
+		@apply mx-[1ch] text-term-frame;
+	}
+
+	.project-card__description {
+		@apply text-sm text-skin-base;
+	}
+
+	.project-card__highlights {
+		@apply flex flex-col gap-1 text-sm text-skin-muted;
+	}
+
+	.project-card__highlights li {
+		@apply relative pl-[2ch];
+	}
+
+	.project-card__highlights li::before {
+		content: "-";
+		content: "-" / "";
+		@apply absolute left-0 text-skin-hue;
+	}
+
+	.project-card__footer {
+		@apply flex flex-wrap items-center justify-between gap-x-3 pt-1;
+	}
+
+	.project-card__repo {
+		@apply min-w-0 truncate text-xs text-skin-muted;
 	}
 </style>

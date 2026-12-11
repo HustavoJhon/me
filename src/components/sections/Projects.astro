@@ -24,42 +24,45 @@ const categories = PROJECT_CATEGORIES.filter((category) => projects.some((projec
 	{
 		showAll ? (
 			<>
-				<p class="max-w-2xl text-base">
+				<p class="prompt" aria-hidden="true">ls -la ~/proyectos</p>
+				<p class="-mt-4 max-w-2xl text-sm text-skin-base">
 					Una selección de lo que construyo fuera del trabajo: herramientas de terminal en Rust, aplicaciones web full-stack e investigación con datos. Todo el código es público en GitHub.
 				</p>
 
-				<div id="project-filter" class="no-print flex flex-wrap gap-2" role="group" aria-label="Filtrar proyectos por categoría">
-					<button type="button" data-filter="all" aria-pressed="true" class="filter-btn">
-						Todos
+				<div id="project-filter" class="no-print flex flex-wrap gap-x-1" role="group" aria-label="Filtrar proyectos por categoría">
+					<button type="button" data-filter="all" aria-pressed="true" class="term-btn filter-btn">
+						todos
 					</button>
 					{categories.map((category) => (
-						<button type="button" data-filter={category} aria-pressed="false" class="filter-btn">
-							{category}
+						<button type="button" data-filter={category} aria-pressed="false" class="term-btn filter-btn">
+							{category.toLowerCase()}
 						</button>
 					))}
 				</div>
 				<p id="project-count" class="sr-only" role="status" aria-live="polite" />
 
 				<section data-project-group aria-labelledby="projects-featured" class="flex flex-col gap-4">
-					<h2 id="projects-featured" class="group-title">
-						Destacados
-						<span class="h-px flex-1 bg-skin-muted" aria-hidden="true" />
-					</h2>
+					<div class="rule group-title" data-rule="dashed">
+						<h2 id="projects-featured">Destacados</h2>
+						<span class="f-fill" aria-hidden="true" />
+						<span class="text-xs text-skin-muted" aria-hidden="true">{featured.length}</span>
+					</div>
 					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 						{featured.map((project, i) => (
-							<ProjectCard project={project} wide={i === 0 && featured.length % 2 === 1} />
+							<ProjectCard project={project} number={i + 1} wide={i === 0 && featured.length % 2 === 1} />
 						))}
 					</div>
 				</section>
 
 				<section data-project-group aria-labelledby="projects-more" class="flex flex-col gap-4">
-					<h2 id="projects-more" class="group-title">
-						Más proyectos
-						<span class="h-px flex-1 bg-skin-muted" aria-hidden="true" />
-					</h2>
+					<div class="rule group-title" data-rule="dashed">
+						<h2 id="projects-more">Más proyectos</h2>
+						<span class="f-fill" aria-hidden="true" />
+						<span class="text-xs text-skin-muted" aria-hidden="true">{others.length}</span>
+					</div>
 					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-						{others.map((project) => (
-							<ProjectCard project={project} variant="compact" />
+						{others.map((project, i) => (
+							<ProjectCard project={project} number={featured.length + i + 1} variant="compact" />
 						))}
 					</div>
 				</section>
@@ -67,17 +70,11 @@ const categories = PROJECT_CATEGORIES.filter((category) => projects.some((projec
 		) : (
 			<>
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					{featured.slice(0, limit).map((project) => (
-						<ProjectCard project={project} showHighlights={false} showFeaturedBadge={false} />
+					{featured.slice(0, limit).map((project, i) => (
+						<ProjectCard project={project} number={i + 1} showHighlights={false} />
 					))}
 				</div>
-				<a href="/projects" class="inline-flex min-h-10 w-fit items-center gap-1 text-sm text-skin-muted transition-colors hover:text-skin-hue">
-					Ver todos los proyectos ({projects.length})
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
-						<path d="M5 12h14" />
-						<path d="m12 5 7 7-7 7" />
-					</svg>
-				</a>
+				<a href="/projects/" class="term-btn w-fit">ver los {projects.length} proyectos →</a>
 			</>
 		)
 	}
@@ -111,15 +108,21 @@ const categories = PROJECT_CATEGORIES.filter((category) => projects.some((projec
 <style>
 	@reference "../../styles/global.css";
 
-	.group-title {
-		@apply flex items-center gap-3 text-lg font-semibold text-skin-hue;
+	.group-title h2 {
+		@apply text-sm font-bold tracking-wide text-term-yellow uppercase;
 	}
 
 	.filter-btn {
-		@apply inline-flex min-h-10 items-center rounded-full border border-skin-muted px-4 text-sm text-skin-muted transition-colors hover:border-skin-hue hover:text-skin-hue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-hue;
+		@apply text-skin-muted;
 	}
 
+	/* The selected filter in reverse video, like the active window in the header. */
 	.filter-btn[aria-pressed="true"] {
-		@apply border-skin-hue bg-skin-hue/10 text-skin-hue;
+		@apply bg-skin-button-accent font-bold text-skin-inverted;
+	}
+
+	.filter-btn[aria-pressed="true"]::before,
+	.filter-btn[aria-pressed="true"]::after {
+		color: inherit;
 	}
 </style>
