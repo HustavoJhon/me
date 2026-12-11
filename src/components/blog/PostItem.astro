@@ -16,13 +16,13 @@ const Heading = `h${headingLevel}` as const;
 ---
 
 <article class="post-item group relative flex flex-col gap-2">
-	<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-skin-muted">
-		<time datetime={isoDate(pubDate)}>{formatPostDate(pubDate)}</time>
-		<span aria-hidden="true">·</span>
+	<p class="post-meta">
+		<time datetime={isoDate(pubDate)} title={formatPostDate(pubDate)}>{isoDate(pubDate)}</time>
+		<span class="post-meta__sep" aria-hidden="true">│</span>
 		<span>{formatReadingTime(postReadingMinutes(post))}</span>
-		{draft && <span class="rounded-full border border-dashed border-skin-hue px-2 font-medium text-skin-hue">Borrador</span>}
+		{draft && <span class="post-meta__draft">[ borrador ]</span>}
 	</p>
-	<Heading class="text-xl leading-snug text-balance">
+	<Heading class="text-lg leading-snug font-bold text-balance">
 		<a href={postUrl(post)} class="outline-hidden transition-colors group-hover:text-skin-hue after:absolute after:inset-0 after:content-['']">
 			{title}
 		</a>
@@ -30,9 +30,9 @@ const Heading = `h${headingLevel}` as const;
 	<p class="text-sm text-skin-base">{description}</p>
 	{
 		showTags && tags.length > 0 && (
-			<ul class="flex flex-wrap gap-1.5" aria-label="Etiquetas">
+			<ul class="flex flex-wrap gap-x-[1ch]" aria-label="Etiquetas">
 				{tags.map((tag) => (
-					<li class="rounded-md bg-skin-button-accent/10 px-2 py-0.5 font-mono text-xs text-skin-hue">#{tag}</li>
+					<li class="text-xs text-term-aqua">#{tag}</li>
 				))}
 			</ul>
 		)
@@ -44,6 +44,18 @@ const Heading = `h${headingLevel}` as const;
 
 	/* The whole item is clickable through the title link; show its focus on the item. */
 	.post-item:focus-within {
-		@apply rounded-md outline-2 outline-offset-8 outline-skin-hue;
+		@apply outline-2 outline-offset-4 outline-skin-hue;
+	}
+
+	/* Hovered entry: a cursor-like marker in the gutter, as in a file picker. */
+	.post-item::before {
+		content: "▸";
+		content: "▸" / "";
+		@apply absolute top-6 -left-[2ch] text-skin-hue opacity-0 transition-opacity;
+	}
+
+	.post-item:hover::before,
+	.post-item:focus-within::before {
+		@apply opacity-100;
 	}
 </style>
