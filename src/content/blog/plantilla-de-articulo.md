@@ -4,6 +4,7 @@ description: Borrador de referencia con todos los elementos que admite el blog. 
 pubDate: 2026-12-05
 tags: [plantilla, markdown]
 draft: true
+mascot: pacman
 ---
 
 Este archivo es un **borrador**: aparece con `pnpm dev`, pero nunca en el sitio publicado. Sirve como plantilla y como muestra de cómo se ven los elementos del blog. El nombre del archivo es la URL del artículo: `plantilla-de-articulo.md` se publica en `/blog/plantilla-de-articulo/`.
@@ -21,6 +22,7 @@ Cada artículo empieza con estos campos. Los obligatorios son `title`, `descript
 | `tags`        | lista                | Etiquetas, en minúsculas                                  |
 | `draft`       | `true` / `false`     | `true` lo oculta en producción                            |
 | `cover`       | `src` y `alt`        | Imagen de portada, relativa al archivo del artículo       |
+| `mascot`      | `pacman` / `penguin` | Mascota ASCII junto al título; opcional                   |
 
 ## Texto y enlaces
 

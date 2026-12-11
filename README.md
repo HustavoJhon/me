@@ -98,7 +98,7 @@ The site is drawn as a terminal: one monospaced grid, frames made of characters,
   <Mascot mascot={{ character: "pacman", size: "small", density: "medium", accent: "pink", animation: false }} />
   ```
 
-  A project picks one with `mascot` in `src/data/projects.ts` (an id or a configuration); it fills the card's preview strip when there is no screenshot.
+  A project picks one with `mascot` in `src/data/projects.ts` (an id or a configuration); it fills the card's preview strip when there is no screenshot. A post picks one with `mascot` in its front matter (validated by `src/lib/ascii/mascots/schema.ts`); it appears beside the title from tablet widths up.
 
   Identity colours per character and the accents (purple, pink, green, which colour trails and particles) live in `src/styles/global.css`. To add a character, write its file against `types.ts`, register it and give it colours there.
 - **Pac-Man.** A sphere with a moving wedge-shaped mouth, pellets eaten on each bite and a particle trail.

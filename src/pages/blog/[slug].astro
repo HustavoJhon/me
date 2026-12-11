@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import KeyboardManager from "@/components/KeyboardManager.astro";
+import Mascot from "@/components/ascii/Mascot.astro";
 import TableOfContents from "@/components/blog/TableOfContents.astro";
 import { getPosts, postReadingMinutes, type Post } from "@/lib/blog/collection";
 import { formatPostDate, isoDate } from "@/lib/blog/posts";
@@ -21,7 +22,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, cover, draft } = post.data;
+const { title, description, pubDate, updatedDate, tags, cover, draft, mascot } = post.data;
 const { Content, headings } = await render(post);
 
 // A contents list only helps in longer posts.
@@ -58,37 +59,41 @@ const postLdJson = JSON.stringify(postLd).replace(/</g, "\\u003c");
 		<a href="/blog/" class="term-btn no-print text-skin-muted">← volver al blog</a>
 
 		<article class="mt-8">
-			<header class="flex max-w-[72ch] flex-col gap-4">
-				<p class="prompt" aria-hidden="true">cat ~/blog/{post.id}.md</p>
-				<p class="post-meta text-sm">
-					<time datetime={isoDate(pubDate)} title={formatPostDate(pubDate)}>{isoDate(pubDate)}</time>
-					<span class="post-meta__sep" aria-hidden="true">│</span>
-					<span>{formatReadingTime(postReadingMinutes(post))}</span>
+			<div class:list={["post-head", { "post-head--mascot": mascot }]}>
+				<header class="flex max-w-[72ch] flex-col gap-4">
+					<p class="prompt" aria-hidden="true">cat ~/blog/{post.id}.md</p>
+					<p class="post-meta text-sm">
+						<time datetime={isoDate(pubDate)} title={formatPostDate(pubDate)}>{isoDate(pubDate)}</time>
+						<span class="post-meta__sep" aria-hidden="true">│</span>
+						<span>{formatReadingTime(postReadingMinutes(post))}</span>
+						{
+							updatedDate && (
+								<>
+									<span class="post-meta__sep" aria-hidden="true">│</span>
+									<span>
+										actualizado <time datetime={isoDate(updatedDate)} title={formatPostDate(updatedDate)}>{isoDate(updatedDate)}</time>
+									</span>
+								</>
+							)
+						}
+						{draft && <span class="post-meta__draft">[ borrador ]</span>}
+					</p>
+					<h1 class="text-2xl leading-tight font-extrabold text-balance text-skin-hue sm:text-4xl">{title}</h1>
+					<p class="text-base leading-relaxed text-skin-muted">{description}</p>
 					{
-						updatedDate && (
-							<>
-								<span class="post-meta__sep" aria-hidden="true">│</span>
-								<span>
-									actualizado <time datetime={isoDate(updatedDate)} title={formatPostDate(updatedDate)}>{isoDate(updatedDate)}</time>
-								</span>
-							</>
+						tags.length > 0 && (
+							<ul class="flex flex-wrap gap-x-[1ch]" aria-label="Etiquetas">
+								{tags.map((tag) => (
+									<li class="text-sm text-term-aqua">#{tag}</li>
+								))}
+							</ul>
 						)
 					}
-					{draft && <span class="post-meta__draft">[ borrador ]</span>}
-				</p>
-				<h1 class="text-2xl leading-tight font-extrabold text-balance text-skin-hue sm:text-4xl">{title}</h1>
-				<p class="text-base leading-relaxed text-skin-muted">{description}</p>
-				{
-					tags.length > 0 && (
-						<ul class="flex flex-wrap gap-x-[1ch]" aria-label="Etiquetas">
-							{tags.map((tag) => (
-								<li class="text-sm text-term-aqua">#{tag}</li>
-							))}
-						</ul>
-					)
-				}
-				<div class="rule" data-rule="double" aria-hidden="true"><span class="f-fill"></span></div>
-			</header>
+					<div class="rule" data-rule="double" aria-hidden="true"><span class="f-fill"></span></div>
+				</header>
+				{/* Decoration beside the title from the sm breakpoint; never above the text on phones. */}
+				{mascot && <Mascot mascot={mascot} defaults={{ size: "small", density: "medium" }} class="post-head__mascot" />}
+			</div>
 
 			{
 				cover && (
@@ -216,5 +221,14 @@ const postLdJson = JSON.stringify(postLd).replace(/</g, "\\u003c");
 	.toc-mobile[open] .toc-mobile__summary::before {
 		content: "[-] ";
 		content: "[-] " / "";
+	}
+
+	.post-head--mascot {
+		@apply sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)] sm:items-center sm:gap-8;
+	}
+
+	/* The figure belongs to the Mascot component, so it is reached through the wrapper. */
+	.post-head :global(.post-head__mascot) {
+		@apply max-sm:hidden;
 	}
 </style>

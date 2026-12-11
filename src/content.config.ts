@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { mascotSchema } from "./lib/ascii/mascots/schema.ts";
 
 /** Blog posts: one Markdown or MDX file per post in src/content/blog/; the file name is the URL slug. */
 const blog = defineCollection({
@@ -17,6 +18,8 @@ const blog = defineCollection({
 				/** Drafts are listed in `astro dev` only, never in a production build. */
 				draft: z.boolean().default(false),
 				cover: z.object({ src: image(), alt: z.string().trim().min(1) }).optional(),
+				/** Optional ASCII mascot beside the title: an id ("pacman") or a configuration. */
+				mascot: mascotSchema.optional(),
 			})
 			.refine(({ pubDate, updatedDate }) => !updatedDate || updatedDate >= pubDate, {
 				message: "updatedDate must not be earlier than pubDate",
