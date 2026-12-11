@@ -8,6 +8,7 @@
  */
 @import "./tailwind3-compat.css" layer(base);
 @import "hotkeypad/reset.css" layer(base);
+@import "./ascii.css";
 
 /* Dark mode follows the `.dark` class set on <html> by the theme script in Layout.astro. */
 @custom-variant dark (&:where(.dark, .dark *));

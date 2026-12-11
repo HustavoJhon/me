@@ -1,0 +1,355 @@
+/*
+ * ASCII frames and rules.
+ *
+ * A frame is a 3×3 grid: one-cell columns for the sides, a fluid middle column. Corners and
+ * tees are single glyphs; straight runs are long strings of the run glyph, cut to length by
+ * `overflow: hidden`, so a frame fits any width without horizontal scrolling and never
+ * stretches a character. Runs are composed from one glyph (×4 per step) so each variant
+ * only declares its glyphs. Vertical glyphs are 1.52em tall in JetBrains Mono, taller than
+ * the border line height, so consecutive rows always overlap and the sides never break.
+ *
+ * Glyph sets mirror src/lib/ascii/frames.ts (checked by frames.test.ts).
+ */
+
+@layer components {
+	[data-frame="single"] {
+		--f-tl: "┌";
+		--f-tr: "┐";
+		--f-bl: "└";
+		--f-br: "┘";
+		--f-h: "─";
+		--f-v: "│";
+		--f-lt: "├";
+		--f-rt: "┤";
+	}
+
+	[data-frame="double"] {
+		--f-tl: "╔";
+		--f-tr: "╗";
+		--f-bl: "╚";
+		--f-br: "╝";
+		--f-h: "═";
+		--f-v: "║";
+		--f-lt: "╠";
+		--f-rt: "╣";
+	}
+
+	[data-frame="heavy"] {
+		--f-tl: "┏";
+		--f-tr: "┓";
+		--f-bl: "┗";
+		--f-br: "┛";
+		--f-h: "━";
+		--f-v: "┃";
+		--f-lt: "┣";
+		--f-rt: "┫";
+	}
+
+	[data-frame="rounded"] {
+		--f-tl: "╭";
+		--f-tr: "╮";
+		--f-bl: "╰";
+		--f-br: "╯";
+		--f-h: "─";
+		--f-v: "│";
+		--f-lt: "├";
+		--f-rt: "┤";
+	}
+
+	[data-frame="ascii"] {
+		--f-tl: "+";
+		--f-tr: "+";
+		--f-bl: "+";
+		--f-br: "+";
+		--f-h: "-";
+		--f-v: "|";
+		--f-lt: "+";
+		--f-rt: "+";
+	}
+
+	[data-frame="dashed"] {
+		--f-tl: "┌";
+		--f-tr: "┐";
+		--f-bl: "└";
+		--f-br: "┘";
+		--f-h: "╌";
+		--f-v: "╎";
+		--f-lt: "├";
+		--f-rt: "┤";
+	}
+
+	[data-rule="single"] {
+		--f-h: "─";
+	}
+	[data-rule="double"] {
+		--f-h: "═";
+	}
+	[data-rule="heavy"] {
+		--f-h: "━";
+	}
+	[data-rule="dashed"] {
+		--f-h: "╌";
+	}
+	[data-rule="ascii"] {
+		--f-h: "-";
+	}
+	[data-rule="dotted"] {
+		--f-h: "·";
+	}
+	[data-rule="wave"] {
+		--f-h: "~";
+	}
+
+	/* Run composition: 256 cells horizontally, 512 rows vertically. */
+	.frame,
+	.rule {
+		--f-h4: var(--f-h) var(--f-h) var(--f-h) var(--f-h);
+		--f-h16: var(--f-h4) var(--f-h4) var(--f-h4) var(--f-h4);
+		--f-h64: var(--f-h16) var(--f-h16) var(--f-h16) var(--f-h16);
+		--f-hrun: var(--f-h64) var(--f-h64) var(--f-h64) var(--f-h64);
+	}
+
+	.frame {
+		--f-v1: var(--f-v) "\A";
+		--f-v4: var(--f-v1) var(--f-v1) var(--f-v1) var(--f-v1);
+		--f-v16: var(--f-v4) var(--f-v4) var(--f-v4) var(--f-v4);
+		--f-v64: var(--f-v16) var(--f-v16) var(--f-v16) var(--f-v16);
+		--f-vrun: var(--f-v64) var(--f-v64) var(--f-v64) var(--f-v64) var(--f-v64) var(--f-v64) var(--f-v64) var(--f-v64);
+
+		--f-color: rgb(var(--term-frame));
+		--f-pad-x: 2ch;
+		--f-pad-y: 1rem;
+
+		position: relative;
+		display: grid;
+		grid-template-columns: var(--cell-w) minmax(0, 1fr) var(--cell-w);
+		grid-template-rows: auto 1fr auto;
+		min-width: 0;
+		font-family: var(--font-mono);
+		font-variant-ligatures: none;
+		isolation: isolate;
+	}
+
+	.frame[data-tone="accent"] {
+		--f-color: rgb(var(--color));
+	}
+
+	.frame[data-tone="text"] {
+		--f-color: rgb(var(--color-text-muted));
+	}
+
+	.frame[data-pad="none"] {
+		--f-pad-x: 0px;
+		--f-pad-y: 0px;
+	}
+
+	.frame[data-pad="sm"] {
+		--f-pad-x: 1ch;
+		--f-pad-y: 0.5rem;
+	}
+
+	.frame[data-pad="lg"] {
+		--f-pad-x: clamp(1ch, 3vw, 3ch);
+		--f-pad-y: 1.5rem;
+	}
+
+	/* Optional panel fill, drawn inside the line of the glyphs (the cell centre), not to its edge. */
+	.frame[data-fill]::before {
+		content: "";
+		position: absolute;
+		inset: calc(var(--frame-lh) * 0.5em) calc(var(--cell-w) * 0.5);
+		z-index: -1;
+		background: rgb(var(--term-soft));
+	}
+
+	.frame__edge {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: center;
+		height: calc(var(--frame-lh) * 1em);
+		overflow: hidden;
+		white-space: nowrap;
+		line-height: var(--frame-lh);
+		color: var(--f-color);
+		transition: color 0.2s;
+	}
+
+	.frame__edge > * {
+		flex: none;
+		line-height: inherit;
+	}
+
+	.f-c,
+	.f-lead {
+		width: var(--cell-w);
+		overflow: hidden;
+	}
+
+	.f-tl::before {
+		content: var(--f-tl);
+	}
+	.f-tr::before {
+		content: var(--f-tr);
+	}
+	.f-bl::before {
+		content: var(--f-bl);
+	}
+	.f-br::before {
+		content: var(--f-br);
+	}
+	.f-lt::before {
+		content: var(--f-lt);
+	}
+	.f-rt::before {
+		content: var(--f-rt);
+	}
+
+	.f-lead::before {
+		content: var(--f-h);
+	}
+
+	.frame__edge > .f-fill {
+		flex: 1 1 0;
+		min-width: var(--cell-w);
+		overflow: hidden;
+	}
+
+	.f-fill::before {
+		content: var(--f-hrun);
+	}
+
+	.f-v {
+		position: relative;
+		overflow: hidden;
+		line-height: var(--frame-lh);
+		color: var(--f-color);
+		transition: color 0.2s;
+	}
+
+	.f-v::before {
+		content: var(--f-vrun);
+		position: absolute;
+		top: 0;
+		left: 0;
+		white-space: pre;
+	}
+
+	/* Text set into a border: "─[ TITLE ]─", in the border's own size so the row never grows. */
+	.frame__label {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+		overflow: hidden;
+		padding-inline: 0.5ch;
+		font-size: 1em;
+		font-weight: 700;
+		line-height: inherit;
+		letter-spacing: 0.04em;
+		text-overflow: ellipsis;
+		text-transform: uppercase;
+		color: rgb(var(--color-text-base));
+	}
+
+	.frame__edge > .frame__label {
+		flex: 0 1 auto;
+	}
+
+	.frame__label > :is(h1, h2, h3, h4, a, span) {
+		overflow: hidden;
+		font: inherit;
+		letter-spacing: inherit;
+		text-overflow: ellipsis;
+		color: inherit;
+	}
+
+	.frame__meta {
+		padding-inline: 0.5ch;
+		font-weight: 400;
+		letter-spacing: 0;
+		text-transform: none;
+		color: rgb(var(--color-text-muted));
+	}
+
+	.frame__bracket {
+		color: var(--f-color);
+	}
+
+	.frame__body {
+		grid-column: 2;
+		min-width: 0;
+		padding: var(--f-pad-y) var(--f-pad-x);
+	}
+
+	/* A divider row inside a frame body: "├──────┤" across the full frame width. */
+	.frame-divider {
+		display: flex;
+		height: calc(var(--frame-lh) * 1em);
+		margin-inline: calc(-1 * (var(--f-pad-x) + var(--cell-w)));
+		overflow: hidden;
+		line-height: var(--frame-lh);
+		white-space: nowrap;
+		color: var(--f-color);
+	}
+
+	.frame-divider > .f-fill {
+		flex: 1 1 0;
+		overflow: hidden;
+	}
+
+	/* Horizontal rule: "── LABEL ─────────── meta". */
+	.rule {
+		display: flex;
+		align-items: center;
+		gap: 1ch;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		line-height: var(--frame-lh);
+		font-family: var(--font-mono);
+		font-variant-ligatures: none;
+		color: rgb(var(--term-frame));
+	}
+
+	.rule > .f-fill {
+		flex: 1 1 0;
+		min-width: 2ch;
+		overflow: hidden;
+	}
+
+	.rule > .f-fill.f-lead {
+		flex: none;
+		width: 2ch;
+		min-width: 0;
+	}
+
+	/* Entrance: borders are drawn cell by cell, like a terminal painting the screen. */
+	@media screen and (prefers-reduced-motion: no-preference) {
+		.js [data-reveal] .frame__edge,
+		.js .frame[data-reveal] .frame__edge {
+			clip-path: inset(0 100% 0 0);
+			transition: clip-path 0.45s steps(24, end) 0.1s;
+		}
+
+		.js [data-reveal] .f-v,
+		.js .frame[data-reveal] .f-v {
+			clip-path: inset(0 0 100% 0);
+			transition: clip-path 0.45s steps(16, end) 0.1s;
+		}
+
+		.js [data-reveal].is-visible .frame__edge,
+		.js [data-reveal].is-visible .f-v,
+		.js .frame[data-reveal].is-visible .frame__edge,
+		.js .frame[data-reveal].is-visible .f-v {
+			clip-path: inset(0);
+		}
+	}
+
+	@media print {
+		.frame {
+			--f-color: #999;
+		}
+		.frame[data-fill]::before {
+			display: none;
+		}
+	}
+}
