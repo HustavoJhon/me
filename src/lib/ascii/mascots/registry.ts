@@ -5,9 +5,10 @@
  * identity colours in src/styles/global.css. Pages, data and the canvas pick it up by id.
  */
 import { pacman } from "./characters/pacman.ts";
+import { penguin } from "./characters/penguin.ts";
 import type { AnyCharacter } from "./types.ts";
 
-export const MASCOTS = { pacman } satisfies Record<string, AnyCharacter>;
+export const MASCOTS = { pacman, penguin } satisfies Record<string, AnyCharacter>;
 
 export type MascotId = keyof typeof MASCOTS;
 

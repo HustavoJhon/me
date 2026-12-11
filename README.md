@@ -100,6 +100,7 @@ The site is drawn as a terminal: one monospaced grid, frames made of characters,
 
   Identity colours per character and the accents (purple, pink, green, which colour trails and particles) live in `src/styles/global.css`. To add a character, write its file against `types.ts`, register it and give it colours there.
 - **Pac-Man.** A sphere with a moving wedge-shaped mouth, pellets eaten on each bite and a particle trail.
+- **Penguin.** Ellipsoids for the body, head, beak, flippers, feet and tail, with a pale belly and face; the head and flippers move on their own joints (`src/lib/ascii/mascots/geometry.ts`). It waddles, turns, looks around, blinks and now and then flaps, with a few snowflakes falling around it.
 
 ## Commands
 

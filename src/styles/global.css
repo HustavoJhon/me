@@ -149,6 +149,25 @@
 		--m-body-lo: 152, 104, 22;
 		--m-detail: 251, 73, 52;
 	}
+
+	/* Penguin: blue-grey back, pale belly and face (darker as it gets lighter on the light
+	   theme, so it still shows on cream), orange beak and feet, dark eyes. */
+	[data-mascot="penguin"] {
+		--m-body-hi: 69, 133, 136;
+		--m-body-lo: 7, 102, 120;
+		--m-alt-hi: 102, 92, 84;
+		--m-alt-lo: 168, 153, 132;
+		--m-detail: 175, 58, 3;
+		--m-eye: 40, 40, 40;
+	}
+	.dark [data-mascot="penguin"] {
+		--m-body-hi: 131, 165, 152;
+		--m-body-lo: 69, 133, 136;
+		--m-alt-hi: 251, 241, 199;
+		--m-alt-lo: 168, 153, 132;
+		--m-detail: 254, 128, 25;
+		--m-eye: 29, 32, 33;
+	}
 }
 
 /* Page changes: a short cross-fade between documents, no script needed. */
