@@ -61,6 +61,7 @@ const hash = (n: number) => {
 
 export const pacman: Character<PacmanPose> = {
 	id: "pacman",
+	name: "Pac-Man",
 	file: "pacman.ts",
 	label: "Pac-Man tridimensional dibujado con caracteres ASCII, girando y comiendo puntos",
 	grid: { cols: 56, rows: 24 },

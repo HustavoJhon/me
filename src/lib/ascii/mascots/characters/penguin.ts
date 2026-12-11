@@ -91,6 +91,7 @@ const PART = { none: 0, body: 1, tail: 2, footL: 3, footR: 4, head: 5, beak: 6, 
 
 export const penguin: Character<PenguinPose> = {
 	id: "penguin",
+	name: "pingüino",
 	file: "penguin.ts",
 	label: "Pingüino tridimensional dibujado con caracteres ASCII, balanceándose y moviendo las aletas",
 	grid: { cols: 44, rows: 22 },

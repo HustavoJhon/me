@@ -6,6 +6,7 @@ import { INK, type Character, type Pose } from "./types.ts";
 /** A plain unit sphere, lit from the left, with one particle in front and one behind. */
 const ball: Character<Pose> = {
 	id: "ball",
+	name: "esfera",
 	file: "ball.ts",
 	label: "Esfera",
 	grid: { cols: 40, rows: 20 },

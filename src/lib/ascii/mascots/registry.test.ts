@@ -7,6 +7,7 @@ test("every registered character is complete and keyed by its id", () => {
 	for (const id of MASCOT_IDS) {
 		const character = getMascot(id);
 		assert.equal(character.id, id);
+		assert.ok(character.name.length > 0);
 		assert.match(character.file, /^[a-z-]+\.ts$/);
 		assert.ok(character.label.length > 10);
 		assert.ok(character.materials.length > 0);

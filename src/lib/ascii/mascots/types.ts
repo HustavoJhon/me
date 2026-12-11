@@ -73,6 +73,8 @@ export interface Lighting {
 
 export interface Character<P extends Pose = Pose> {
 	id: string;
+	/** Name for people, in Spanish like the site, e.g. "pingüino". */
+	name: string;
 	/** Name shown in the controls, e.g. "pacman.ts". */
 	file: string;
 	/** Accessible description of the animated figure, in Spanish like the site. */

@@ -58,7 +58,7 @@ const staticHtml = frameToRuns(renderMascot(createBuffer(cols, rows), character,
 		{
 			config.animation && (
 				// On one line: the button keeps white space.
-				<button type="button" class="mascot__toggle" data-mascot-toggle hidden><span data-mascot-toggle-text>[ || pausa</span><span class="sr-only"> la animación de {character.id}</span> ]</button>
+				<button type="button" class="mascot__toggle" data-mascot-toggle hidden><span data-mascot-toggle-text>[ || pausa</span><span class="sr-only"> (animación: {character.name})</span> ]</button>
 			)
 		}
 	</figcaption>
