@@ -1,0 +1,104 @@
+---
+/**
+ * A box drawn with characters. Glyphs are decorative (aria-hidden); the title, when given,
+ * is a real heading set into the top border. Styles: src/styles/ascii.css.
+ *
+ *   ┌─[ TITLE ]──────────── meta ─┐
+ *   │ content                     │
+ *   └───────────────────── status ┘
+ */
+import type { HTMLAttributes } from "astro/types";
+import type { FrameVariant } from "@/lib/ascii/frames";
+
+type Tag = "div" | "section" | "article" | "aside" | "header" | "footer" | "nav" | "figure" | "li";
+
+interface Props extends HTMLAttributes<"div"> {
+	as?: Tag;
+	variant?: FrameVariant;
+	/** Border colour: the frame tone, the accent, or muted text. */
+	tone?: "frame" | "accent" | "text";
+	padding?: "none" | "sm" | "md" | "lg";
+	/** Soft panel background inside the border. */
+	fill?: boolean;
+	title?: string;
+	/** Element of the title: a heading inside sections, a plain span for decoration. */
+	titleAs?: "h1" | "h2" | "h3" | "span";
+	titleId?: string;
+	/** Draws the border cell by cell when the frame scrolls into view. */
+	reveal?: boolean;
+}
+
+const {
+	as: Element = "div",
+	variant = "single",
+	tone = "frame",
+	padding = "md",
+	fill = false,
+	title,
+	titleAs: Title = "h2",
+	titleId,
+	reveal = false,
+	class: className,
+	...attrs
+} = Astro.props;
+
+const hasTitle = Boolean(title) || Astro.slots.has("title");
+const hasMeta = Astro.slots.has("meta");
+const hasStatus = Astro.slots.has("status");
+---
+
+<Element class:list={["frame", className]} data-frame={variant} data-tone={tone} data-pad={padding} data-fill={fill ? "" : undefined} data-reveal={reveal ? "" : undefined} {...attrs}>
+	<div class="frame__edge">
+		<span class="f-c f-tl" aria-hidden="true"></span>
+		{
+			hasTitle && (
+				<>
+					<span class="f-lead" aria-hidden="true" />
+					<span class="frame__label">
+						<span class="frame__bracket" aria-hidden="true">
+							[
+						</span>
+						{Astro.slots.has("title") ? <slot name="title" /> : <Title id={titleId}>{title}</Title>}
+						<span class="frame__bracket" aria-hidden="true">
+							]
+						</span>
+					</span>
+				</>
+			)
+		}
+		<span class="f-fill" aria-hidden="true"></span>
+		{
+			hasMeta && (
+				<>
+					<span class="frame__label frame__meta">
+						<slot name="meta" />
+					</span>
+					<span class="f-lead" aria-hidden="true" />
+				</>
+			)
+		}
+		<span class="f-c f-tr" aria-hidden="true"></span>
+	</div>
+
+	<span class="f-v" aria-hidden="true"></span>
+	<div class="frame__body">
+		<slot />
+	</div>
+	<span class="f-v" aria-hidden="true"></span>
+
+	<div class="frame__edge">
+		<span class="f-c f-bl" aria-hidden="true"></span>
+		<span class="f-fill" aria-hidden="true"></span>
+		{
+			hasStatus && (
+				<>
+					<span class="frame__label frame__meta">
+						<slot name="status" />
+					</span>
+					<span class="f-lead" aria-hidden="true" />
+				</>
+			)
+		}
+		<span class="f-c f-br" aria-hidden="true"></span>
+	</div>
+</Element>

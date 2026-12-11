@@ -1,0 +1,29 @@
+---
+/**
+ * Horizontal rule drawn with characters: "── label ─────────── meta". Without a label it is
+ * a decorative separator, hidden from assistive technology.
+ */
+import type { RuleVariant } from "@/lib/ascii/frames";
+
+interface Props {
+	variant?: RuleVariant;
+	class?: string;
+}
+
+const { variant = "single", class: className } = Astro.props;
+const hasLabel = Astro.slots.has("default");
+const hasMeta = Astro.slots.has("meta");
+---
+
+<div class:list={["rule", className]} data-rule={variant} aria-hidden={hasLabel ? undefined : "true"}>
+	{
+		hasLabel && (
+			<>
+				<span class="f-fill f-lead" aria-hidden="true" />
+				<slot />
+			</>
+		)
+	}
+	<span class="f-fill" aria-hidden="true"></span>
+	{hasMeta && <slot name="meta" />}
+</div>
