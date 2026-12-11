@@ -60,7 +60,7 @@
 .prose h3::before,
 .prose h4::before {
 	font-weight: 400;
-	color: rgb(var(--term-yellow));
+	color: rgb(var(--term-pink));
 }
 
 .prose h2::before {
@@ -146,7 +146,7 @@
 }
 
 .prose li::marker {
-	color: rgb(var(--term-yellow));
+	color: rgb(var(--term-pink));
 }
 
 .prose ol > li::marker {
@@ -228,7 +228,7 @@
 .prose th {
 	font-weight: 700;
 	border-style: solid;
-	color: rgb(var(--term-yellow));
+	color: rgb(var(--term-pink));
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
 }

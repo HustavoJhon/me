@@ -53,16 +53,16 @@
       --color-button-accent-hover: 0, 185, 255;
       --color-button-muted: 249, 239, 6;
     }
-    /* Gruvbox light (hard); accent orange #af3a03 = 5.4:1 on the fill. */
+    /* Gruvbox light (hard); accent purple #8f3f71 = 5.9:1 on the fill. */
     [data-theme="gruvbox"] {
       --color-text-base: 40, 40, 40;
       --color-text-muted: 102, 92, 84;
       --color-text-inverted: 251, 241, 199;
       --color-fill: 251, 241, 199;
       --muted: 146, 131, 116;
-      --color: 175, 58, 3;
-      --color-button-accent: 175, 58, 3;
-      --color-button-accent-hover: 157, 0, 6;
+      --color: 143, 63, 113;
+      --color-button-accent: 143, 63, 113;
+      --color-button-accent-hover: 177, 98, 134;
       --color-button-muted: 242, 229, 188;
     }
   }
@@ -120,16 +120,16 @@
       --color-button-accent-hover: 0, 185, 255;
       --color-button-muted: 25, 81, 86;
     }
-    /* Gruvbox dark (hard); accent yellow #fabd2f = 9.7:1 on the fill. */
+    /* Gruvbox dark (hard); accent pink #d3869b = 6.0:1 on the fill. */
     [data-theme="gruvbox"] {
       --color-text-base: 235, 219, 178;
       --color-text-muted: 168, 153, 132;
       --color-text-inverted: 29, 32, 33;
       --color-fill: 29, 32, 33;
       --muted: 124, 111, 100;
-      --color: 250, 189, 47;
-      --color-button-accent: 250, 189, 47;
-      --color-button-accent-hover: 254, 128, 25;
+      --color: 211, 134, 155;
+      --color-button-accent: 211, 134, 155;
+      --color-button-accent-hover: 177, 98, 134;
       --color-button-muted: 40, 40, 40;
     }
 }

@@ -131,7 +131,7 @@
 	}
 
 	.frame[data-tone="accent"] {
-		--f-color: rgb(var(--color));
+		--f-color: rgb(var(--term-magenta));
 	}
 
 	.frame[data-tone="text"] {
