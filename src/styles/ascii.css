@@ -254,6 +254,11 @@
 		flex: 0 1 auto;
 	}
 
+	/* Meta and status labels keep their full text; only the title gives way. */
+	.frame__edge > .frame__meta {
+		flex: none;
+	}
+
 	.frame__label > :is(h1, h2, h3, h4, a, span) {
 		overflow: hidden;
 		font: inherit;
@@ -322,6 +327,89 @@
 		min-width: 0;
 	}
 
+	/* Shell prompt before a command: "> whoami". Decorative; the prefix is not announced. */
+	.prompt {
+		margin: 0;
+		font-size: 0.875rem;
+		color: rgb(var(--color-text-base));
+	}
+
+	.prompt::before {
+		content: "> ";
+		content: "> " / "";
+		font-weight: 700;
+		color: rgb(var(--term-green));
+	}
+
+	/* Bracketed terminal button: "[ Blog ]"; reverse video on hover, like a selected menu item. */
+	.term-btn {
+		display: inline-flex;
+		min-height: 2.5rem;
+		align-items: center;
+		padding-inline: 0.25ch;
+		font-size: 0.875rem;
+		white-space: nowrap;
+		color: rgb(var(--color-text-base));
+		transition:
+			color 0.15s,
+			background-color 0.15s;
+	}
+
+	.term-btn::before,
+	.term-btn::after {
+		white-space: pre;
+	}
+
+	.term-btn::before {
+		content: "[ ";
+		content: "[ " / "";
+		color: rgb(var(--term-frame));
+	}
+
+	.term-btn::after {
+		content: " ]";
+		content: " ]" / "";
+		color: rgb(var(--term-frame));
+	}
+
+	.term-btn:hover,
+	.term-btn:focus-visible {
+		background-color: rgb(var(--color));
+		color: rgb(var(--color-text-inverted));
+	}
+
+	.term-btn:hover::before,
+	.term-btn:hover::after,
+	.term-btn:focus-visible::before,
+	.term-btn:focus-visible::after {
+		color: inherit;
+	}
+
+	.term-btn--primary {
+		color: rgb(var(--color));
+		font-weight: 700;
+	}
+
+	/* Blinking block cursor after a prompt. */
+	.cursor::after {
+		content: "█";
+		content: "█" / "";
+		margin-left: 0.25ch;
+		color: rgb(var(--color));
+	}
+
+	@media screen and (prefers-reduced-motion: no-preference) {
+		.cursor::after {
+			animation: cursor-blink 1.1s steps(1, end) infinite;
+		}
+	}
+
+	@keyframes cursor-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
 	/* Entrance: borders are drawn cell by cell, like a terminal painting the screen. */
 	@media screen and (prefers-reduced-motion: no-preference) {
 		.js [data-reveal] .frame__edge,
@@ -344,11 +432,21 @@
 		}
 	}
 
+	/* Print: the CV is plain text; frames keep only their content. */
 	@media print {
 		.frame {
-			--f-color: #999;
+			display: block;
 		}
+		.frame__edge,
+		.f-v,
+		.frame-divider,
 		.frame[data-fill]::before {
+			display: none;
+		}
+		.frame__body {
+			padding: 0;
+		}
+		.prompt {
 			display: none;
 		}
 	}

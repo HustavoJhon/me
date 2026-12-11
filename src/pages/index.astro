@@ -1,7 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 
-import About from "@/components/sections/About.astro";
 import Contributions from "@/components/sections/Contributions.astro";
 import Education from "@/components/sections/Education.astro";
 import Experience from "@/components/sections/Experience.astro";
@@ -9,9 +8,7 @@ import Hero from "@/components/sections/Hero.astro";
 import Projects from "@/components/sections/Projects.astro";
 import RecentPosts from "@/components/sections/RecentPosts.astro";
 import Skills from "@/components/sections/Skills.astro";
-import Tail from "@/components/sections/Tail.astro";
 import KeyboardManager from "@/components/KeyboardManager.astro";
-import ThemeSwitch from "@/components/ThemeSwitch.astro";
 
 import { basics, work } from "@cv";
 import { absoluteUrl } from "@/lib/site";
@@ -37,21 +34,19 @@ const personLdJson = JSON.stringify(personLd).replace(/</g, "\\u003c");
 
 <Layout title={`${name} Portafolio - ${label}`}>
 	<script type="application/ld+json" slot="head" set:html={personLdJson} />
-	<main id="contenido" class="relative mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-5 pt-8 pb-12 sm:px-8 sm:pt-10 sm:pb-16 lg:grid-cols-6 lg:gap-16 lg:px-12 xl:gap-24 xl:px-16 print:max-w-none print:grid-cols-1 print:gap-6 print:p-8">
-		<aside class="sidebar min-w-0 space-y-6 lg:col-span-2 print:col-span-1 print:grid print:grid-cols-2 print:gap-5 print:space-y-0">
-			<div data-reveal><Hero /></div>
-			<div data-reveal><About /></div>
-			<div data-reveal><ThemeSwitch /></div>
-		</aside>
-		<div class="min-w-0 space-y-16 lg:col-span-4 print:col-span-1 print:grid print:grid-cols-4 print:gap-4 print:space-y-0">
-			<div data-reveal class="print:col-span-3"><Experience /></div>
-			<div data-reveal class="print:hidden"><Projects /></div>
-			<div data-reveal class="empty:hidden print:hidden"><RecentPosts /></div>
-			<div data-reveal class="print:hidden"><Skills /></div>
-			<div data-reveal class="print:order-first print:col-span-1"><Education /></div>
-			<div data-reveal class="print:hidden"><Contributions /></div>
+	<main id="contenido" class="relative mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 pt-6 pb-8 sm:px-6 sm:pt-8 lg:px-8 print:max-w-none print:gap-6 print:p-8">
+		<Hero />
+		<!-- Print: Education and certificates in the first column, experience beside them. -->
+		<div class="flex min-w-0 flex-col gap-16 print:grid print:grid-cols-4 print:gap-4">
+			<div data-reveal class="print:col-span-3"><Experience index="01" /></div>
+			<div data-reveal class="print:hidden"><Projects index="02" /></div>
+			<div data-reveal class="empty:hidden print:hidden"><RecentPosts index="03" /></div>
+			<div class="grid min-w-0 gap-16 lg:grid-cols-2 lg:gap-10 print:contents">
+				<div data-reveal class="min-w-0 print:hidden"><Skills index="04" /></div>
+				<div data-reveal class="min-w-0 print:order-first print:col-span-1"><Education index="05" /></div>
+			</div>
+			<div data-reveal class="print:hidden"><Contributions index="06" /></div>
 		</div>
-		<Tail />
 	</main>
 
 	<KeyboardManager />
@@ -61,14 +56,5 @@ const personLdJson = JSON.stringify(personLd).replace(/</g, "\\u003c");
 	@page {
 		size: auto;
 		margin: 0mm;
-	}
-
-	/* Keep the profile column in view on desktop, only when it fits the viewport height. */
-	@media (min-width: 1024px) and (min-height: 760px) {
-		.sidebar {
-			position: sticky;
-			top: 4rem;
-			align-self: start;
-		}
 	}
 </style>

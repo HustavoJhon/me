@@ -1,97 +1,135 @@
 ---
-import { basics } from "@cv";
-import Section from "@/components/Section.astro";
-import Mail from "@/icons/Mail.astro";
-import Phone from "@/icons/Phone.astro";
-import X from "@/icons/X.astro";
-import LinkedIn from "@/icons/LinkedIn.astro";
-import GitHub from "@/icons/GitHub.astro";
-import WorldMap from "@/icons/WorldMap.astro";
-import type { SocialIcon } from "@/types";
+/**
+ * Home page header, drawn as a terminal window: the Pac-Man logo, a few prompts with the
+ * profile (`whoami`, `cat about.txt`), links, and a fetch-style summary built only from
+ * cv.json and the project list. Prompts are decoration; headings and text stay plain.
+ * In print it becomes the CV header: name and contact beside "Sobre mí".
+ */
+import { basics, work, interests, languages } from "@cv";
+import AsciiFrame from "@/components/ascii/AsciiFrame.astro";
+import FrameDivider from "@/components/ascii/FrameDivider.astro";
+import PacmanLogo from "@/components/PacmanLogo.astro";
+import { projects } from "@/data/projects";
+import { getPosts } from "@/lib/blog/collection";
 
-const { name, label, image, location, profiles, phone, email } = basics;
-const { city, region } = location;
-const place = [city, region].filter(Boolean).join(", ");
+const { name, label, image, location, profiles, phone, email, summary } = basics;
+const place = [location.region, location.city].filter(Boolean).join(", ");
+const currentJob = work.find(({ endDate }) => !endDate);
+const linkedIn = profiles.find(({ network }) => network === "LinkedIn");
+const printInfo = [email, phone, linkedIn?.url].filter(Boolean).join(" • ");
+const postCount = (await getPosts()).length;
+const LANGUAGE_NAMES: Record<string, string> = { Spanish: "Español", English: "Inglés" };
 
-const SOCIAL_ICONS: SocialIcon = {
-	GitHub,
-	LinkedIn,
-	X,
-};
-
-const linkedInfo = profiles.find(({ network }) => network === "LinkedIn");
-const printInfo = [email, phone, linkedInfo?.url].filter(Boolean).join(" • ");
+const fetchRows = [
+	{ key: "rol", value: label },
+	currentJob && { key: "trabajo", value: `${currentJob.name} · ${currentJob.location_type}` },
+	{ key: "ubicación", value: place },
+	{ key: "idiomas", value: languages.map(({ language, fluency }) => `${LANGUAGE_NAMES[language] ?? language} (${fluency.toLowerCase()})`).join(", ") },
+	{ key: "proyectos", value: `${projects.length} públicos en GitHub` },
+	{ key: "blog", value: postCount === 1 ? "1 artículo" : `${postCount} artículos` },
+].filter((row): row is { key: string; value: string } => Boolean(row));
 ---
 
-<Section>
-	<div class="flex flex-col-reverse gap-8">
-		<div class="flex flex-col gap-1 print:gap-0">
-			<h1 class="text-4xl font-bold sm:text-[2.5rem] sm:leading-tight print:text-3xl">{name}</h1>
-			<p class="text-balance text-base text-skin-muted print:text-lg">{label}</p>
-			{
-				place && (
-					<p class="flex items-center gap-1.5 pt-1 text-sm text-skin-muted">
-						<WorldMap />
-						{place}
-					</p>
-				)
-			}
+<AsciiFrame as="header" variant="double" tone="accent" padding="lg" class="hero" aria-label="Presentación" reveal>
+	<span slot="title" class="hero__title" aria-hidden="true"><span class="max-sm:hidden">hustavojhon@portfolio:</span>~</span>
+	<span slot="meta" class="hero__online"><span class="hero__dot" aria-hidden="true">●</span> online</span>
 
-			<p class="print">{printInfo}</p>
-
-			<ul class="contact no-print mt-3 flex flex-wrap gap-1" aria-label="Contacto y redes">
-				{
-					email && (
-						<li class="relative">
-							<button type="button" class="contact-link" data-copy-email={email} aria-label={`Copiar correo ${email}`} title="Copiar correo">
-								<Mail />
-							</button>
-							<span class="copy-toast" role="status" aria-live="polite" />
-						</li>
-					)
-				}
-				{
-					phone && (
-						<li>
-							<a class="contact-link" href={`tel:${phone.replace(/\s+/g, "")}`} aria-label={`Llamar al ${phone}`} title={`Llamar al ${phone}`}>
-								<Phone />
-							</a>
-						</li>
-					)
-				}
-				{
-					profiles.map(({ network, url }) => {
-						const Icon = SOCIAL_ICONS[network];
-						return (
-							<li>
-								<a class="contact-link" href={url} aria-label={`${network} de ${name}`} title={network} target="_blank" rel="noopener noreferrer">
-									{Icon ? <Icon /> : network}
-								</a>
-							</li>
-						);
-					})
-				}
-				<li class="max-sm:hidden">
-					<button type="button" class="contact-link footer-button" aria-label="Abrir paleta de comandos (Ctrl + K)" title="Ctrl + K">
-						<svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<path d="M7 9a2 2 0 1 1 2 -2v10a2 2 0 1 1 -2 -2h10a2 2 0 1 1 -2 2v-10a2 2 0 1 1 2 2h-10"></path>
-						</svg>
-					</button>
-				</li>
-			</ul>
+	<div class="hero__grid">
+		<div class="hero__logo">
+			<PacmanLogo />
 		</div>
 
-		<figure class="relative w-fit print:hidden">
-			<img class="aspect-square w-28 rounded-2xl shadow-lg sm:w-32" src={image} alt={`Avatar de ${name}`} width="128" height="128" decoding="async" fetchpriority="high" />
-			<div class="pointer-events-none absolute -inset-2" aria-hidden="true">
-				<div class="absolute -inset-y-8 right-0 w-px bg-skin-hue/50 [mask-image:linear-gradient(to_top,transparent,white_4rem,white_calc(100%-4rem),transparent)]"></div>
-				<div class="absolute -inset-y-8 left-0 w-px bg-skin-hue/50 [mask-image:linear-gradient(to_top,transparent,white_4rem,white_calc(100%-4rem),transparent)]"></div>
-				<div class="absolute -inset-x-8 bottom-0 h-px bg-skin-hue/50 [mask-image:linear-gradient(to_left,transparent,white_4rem,white_calc(100%-4rem),transparent)]"></div>
-				<div class="absolute -inset-x-8 top-0 h-px bg-skin-hue/50 [mask-image:linear-gradient(to_left,transparent,white_4rem,white_calc(100%-4rem),transparent)]"></div>
+		<div class="hero__term">
+			<div class="hero__block">
+				<p class="prompt" aria-hidden="true">whoami</p>
+				<div class="flex items-center gap-4">
+					<img class="hero__avatar" src={image} alt={`Avatar de ${name}`} width="64" height="64" decoding="async" fetchpriority="high" />
+					<div class="min-w-0">
+						<h1 class="hero__name">{name}</h1>
+						<p class="hero__label">{label}</p>
+					</div>
+				</div>
+				{place && <p class="print-only-inline text-sm">{place}</p>}
+				<p class="print">{printInfo}</p>
 			</div>
-		</figure>
+
+			<div class="hero__block">
+				<p class="prompt" aria-hidden="true">cat about.txt</p>
+				<h2 class="sr-only print:not-sr-only print:text-xl">Sobre mí</h2>
+				<p class="hero__about">{summary}</p>
+			</div>
+
+			<div class="hero__block no-print">
+				<p class="prompt" aria-hidden="true">cat interests.txt</p>
+				<p class="hero__interests">
+					{
+						interests.map(({ name: interest, keywords }, i) => (
+							<>
+								{i > 0 && <span aria-hidden="true"> · </span>}
+								<span class="text-term-aqua" title={keywords.join(", ")}>
+									{interest}
+								</span>
+							</>
+						))
+					}
+				</p>
+			</div>
+
+			<div class="hero__block no-print">
+				<p class="prompt" aria-hidden="true">ls ./links</p>
+				<ul class="hero__links" aria-label="Enlaces y contacto">
+					<li><a class="term-btn term-btn--primary" href="/projects/">Proyectos</a></li>
+					<li><a class="term-btn" href="/blog/">Blog</a></li>
+					{
+						profiles.map(({ network, url }) => (
+							<li>
+								<a class="term-btn" href={url} target="_blank" rel="noopener noreferrer">
+									{network}
+									<span class="sr-only">de {name} (se abre en una pestaña nueva)</span>
+								</a>
+							</li>
+						))
+					}
+					{
+						email && (
+							<li class="relative">
+								<button type="button" class="term-btn" data-copy-email={email} aria-label={`Copiar correo ${email}`}>
+									Correo
+								</button>
+								<span class="copy-toast" role="status" aria-live="polite" />
+							</li>
+						)
+					}
+					{
+						phone && (
+							<li>
+								<a class="term-btn" href={`tel:${phone.replace(/\s+/g, "")}`} aria-label={`Llamar al ${phone}`}>
+									Teléfono
+								</a>
+							</li>
+						)
+					}
+				</ul>
+			</div>
+		</div>
 	</div>
-</Section>
+
+	<div class="no-print">
+		<FrameDivider />
+		<dl class="hero__fetch">
+			{
+				fetchRows.map(({ key, value }) => (
+					<div class="hero__fetch-row">
+						<dt>{key}</dt>
+						<dd>{value}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</div>
+
+	<span slot="status" class="hero__status no-print" aria-hidden="true"><span class="hidden sm:inline">pulsa </span><kbd data-mod-key>Ctrl</kbd>+<kbd>K</kbd></span>
+</AsciiFrame>
 
 <script>
 	document.querySelectorAll<HTMLButtonElement>("[data-copy-email]").forEach((button) => {
@@ -122,20 +160,85 @@ const printInfo = [email, phone, linkedInfo?.url].filter(Boolean).join(" • ");
 <style>
 	@reference "../../styles/global.css";
 
-	.contact-link {
-		@apply inline-flex size-10 items-center justify-center rounded-md text-skin-hue transition-colors duration-200 hover:bg-skin-button-accent hover:text-skin-inverted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-hue sm:size-9;
+	.hero__title {
+		@apply font-normal tracking-normal normal-case text-skin-muted;
 	}
 
-	.contact-link :global(svg) {
-		@apply size-4;
+	.hero__online {
+		@apply inline-flex items-center gap-1 text-term-green;
 	}
 
-	.contact-link.footer-button :global(svg) {
-		@apply size-5;
+	.hero__dot {
+		@apply motion-safe:animate-pulse;
+	}
+
+	.hero__grid {
+		@apply grid items-center gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-8 print:block;
+	}
+
+	.hero__logo {
+		@apply mx-auto w-full max-w-[22rem] md:max-w-none print:hidden;
+	}
+
+	.hero__term {
+		@apply flex min-w-0 flex-col gap-5 print:grid print:grid-cols-2 print:gap-8;
+	}
+
+	.hero__block {
+		@apply flex min-w-0 flex-col gap-2;
+	}
+
+	.hero__avatar {
+		@apply size-14 shrink-0 border border-term-frame object-cover sm:size-16 print:hidden;
+		image-rendering: auto;
+	}
+
+	.hero__name {
+		@apply text-2xl leading-tight font-extrabold text-skin-hue sm:text-4xl print:text-3xl print:text-black;
+	}
+
+	.hero__label {
+		@apply text-sm text-skin-base sm:text-base;
+	}
+
+	.hero__about {
+		@apply max-w-[62ch] text-sm text-skin-base print:text-skin-muted;
+	}
+
+	.hero__interests {
+		@apply text-sm;
+	}
+
+	.hero__links {
+		@apply flex flex-wrap gap-x-1 gap-y-1;
+	}
+
+	.hero__fetch {
+		@apply mt-4 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3;
+	}
+
+	.hero__fetch-row {
+		@apply flex min-w-0 gap-2;
+	}
+
+	.hero__fetch-row dt {
+		@apply w-[10ch] shrink-0 text-term-yellow;
+	}
+
+	.hero__fetch-row dt::after {
+		content: ":";
+	}
+
+	.hero__fetch-row dd {
+		@apply m-0 min-w-0 text-skin-muted;
+	}
+
+	.hero__status kbd {
+		@apply font-mono text-skin-base;
 	}
 
 	.copy-toast {
-		@apply pointer-events-none absolute left-full top-1/2 z-10 ml-1 -translate-y-1/2 whitespace-nowrap rounded-sm bg-skin-button-accent px-2.5 py-1 text-xs text-skin-inverted opacity-0 transition-opacity duration-200;
+		@apply pointer-events-none absolute bottom-full left-0 z-10 mb-1 whitespace-nowrap bg-skin-button-accent px-2 py-0.5 text-xs text-skin-inverted opacity-0 transition-opacity duration-200;
 	}
 
 	.copy-toast:empty {
@@ -144,5 +247,15 @@ const printInfo = [email, phone, linkedInfo?.url].filter(Boolean).join(" • ");
 
 	.copy-toast.is-shown {
 		@apply opacity-100;
+	}
+
+	.print-only-inline {
+		display: none;
+	}
+
+	@media print {
+		.print-only-inline {
+			display: block;
+		}
 	}
 </style>
