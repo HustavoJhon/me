@@ -283,6 +283,8 @@
 		grid-column: 2;
 		min-width: 0;
 		padding: var(--f-pad-y) var(--f-pad-x);
+		/* Long unbroken words (URLs, package names) wrap instead of running over the right border. */
+		overflow-wrap: break-word;
 	}
 
 	/* A divider row inside a frame body: "├──────┤" across the full frame width. */
