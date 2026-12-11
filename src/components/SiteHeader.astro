@@ -1,4 +1,11 @@
 ---
+/**
+ * Site header as a tmux-like window list: "0:inicio  1:proyectos*  2:blog". The index and
+ * the "*" are decoration; each link is named by its label. The theme switch lives here so
+ * it is on every page.
+ */
+import ThemeSwitch from "@/components/ThemeSwitch.astro";
+
 interface Props {
 	/** Match the width of the page content below. */
 	width?: "wide" | "narrow";
@@ -7,9 +14,9 @@ interface Props {
 const { width = "wide" } = Astro.props;
 
 const LINKS = [
-	{ href: "/", label: "Inicio" },
-	{ href: "/projects/", label: "Proyectos" },
-	{ href: "/blog/", label: "Blog" },
+	{ href: "/", label: "inicio" },
+	{ href: "/projects/", label: "proyectos" },
+	{ href: "/blog/", label: "blog" },
 ] as const;
 
 const path = Astro.url.pathname.replace(/\/?$/, "/");
@@ -18,19 +25,27 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
 
 <a href="#contenido" class="skip-link no-print">Saltar al contenido</a>
 
-<header class:list={["no-print mx-auto flex w-full items-center justify-between gap-4 px-5 pt-6 sm:px-8", width === "wide" ? "max-w-7xl lg:px-12 xl:px-16" : "max-w-4xl md:px-16"]}>
-	<a href="/" class="hidden min-h-10 items-center font-mono text-sm text-skin-muted transition-colors hover:text-skin-hue sm:inline-flex" aria-label="hustavojhon, página de inicio">~/hustavojhon</a>
-	<nav aria-label="Principal" class="-mr-3 ml-auto sm:ml-0">
-		<ul class="flex items-center gap-1">
+<header class:list={["site-header no-print", width === "wide" ? "max-w-6xl" : "max-w-4xl"]}>
+	<a href="/" class="site-header__home">
+		<span class="text-term-green">hustavojhon</span><span class="text-skin-muted" aria-hidden="true">@</span><span class="text-term-blue max-sm:hidden" aria-hidden="true">portfolio</span><span class="text-skin-muted" aria-hidden="true">:~$</span>
+	</a>
+	<nav aria-label="Principal" class="site-header__nav">
+		<ul class="flex items-center">
 			{
-				LINKS.map(({ href, label }) => {
+				LINKS.map(({ href, label }, i) => {
 					const current = isCurrent(href);
-					// Inside the blog, "Blog" stays a link back to the index but is marked as the section.
+					// Inside the blog, "blog" stays a link back to the index but is marked as the section.
 					const ariaCurrent = current ? (path === href ? "page" : "true") : undefined;
 					return (
 						<li>
 							<a href={href} class="nav-link" aria-current={ariaCurrent}>
+								<span class="nav-link__index" aria-hidden="true">
+									{i}:
+								</span>
 								{label}
+								<span class="nav-link__flag" aria-hidden="true">
+									{current ? "*" : " "}
+								</span>
 							</a>
 						</li>
 					);
@@ -38,24 +53,46 @@ const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWi
 			}
 		</ul>
 	</nav>
+	<ThemeSwitch />
 </header>
 
 <style>
 	@reference "../styles/global.css";
 
 	.skip-link {
-		@apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-skin-button-accent focus:px-4 focus:py-2 focus:text-sm focus:text-skin-inverted;
+		@apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-skin-button-accent focus:px-4 focus:py-2 focus:text-sm focus:text-skin-inverted;
+	}
+
+	.site-header {
+		@apply mx-auto flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 pt-4 text-sm sm:px-6 lg:px-8;
+	}
+
+	.site-header__home {
+		@apply inline-flex min-h-10 items-center font-bold transition-opacity hover:opacity-80;
+	}
+
+	.site-header__nav {
+		@apply order-last -mx-1 w-full sm:order-none sm:mx-0 sm:w-auto;
 	}
 
 	.nav-link {
-		@apply relative inline-flex min-h-10 items-center rounded-md px-3 text-sm text-skin-muted transition-colors hover:text-skin-hue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-hue;
+		@apply relative inline-flex min-h-10 items-center px-1 text-skin-muted transition-colors hover:text-skin-hue sm:px-1.5;
 	}
 
+	.nav-link__index {
+		@apply text-term-frame;
+	}
+
+	.nav-link__flag {
+		@apply w-[1ch];
+	}
+
+	/* The active window: reverse video, as in tmux's status line. */
 	.nav-link[aria-current] {
-		@apply font-medium text-skin-base;
+		@apply bg-skin-button-accent font-bold text-skin-inverted hover:text-skin-inverted;
 	}
 
-	.nav-link[aria-current]::after {
-		@apply absolute inset-x-3 bottom-1.5 h-0.5 rounded-full bg-skin-hue content-[''];
+	.nav-link[aria-current] .nav-link__index {
+		@apply text-skin-inverted;
 	}
 </style>
