@@ -5,6 +5,8 @@ import { skills } from "@cv";
 
 interface Props {
 	className?: string;
+	/** Number shown in the section header. */
+	index?: string;
 }
 
 const CATEGORY_ORDER = ["Lenguajes", "Backend", "Frontend", "Bases de datos", "Herramientas"];
@@ -14,7 +16,7 @@ const categories = [...new Set([...CATEGORY_ORDER, ...skills.map((s) => s.catego
 	.filter(({ items }) => items.length > 0);
 ---
 
-<Section className={Astro.props.className} title="Habilidades">
+<Section index={Astro.props.index} className={Astro.props.className} title="Habilidades">
 	<dl class="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-6 sm:gap-y-4">
 		{
 			categories.map(({ category, items }) => (

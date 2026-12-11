@@ -6,10 +6,12 @@ import { yearOf } from "@/lib/date";
 
 interface Props {
 	className?: string;
+	/** Number shown in the section header. */
+	index?: string;
 }
 ---
 
-<Section className={Astro.props.className} title="Experiencia">
+<Section index={Astro.props.index} className={Astro.props.className} title="Experiencia">
 	<ol class="flex flex-col gap-10 print:gap-3">
 		{
 			work.map(({ name, startDate, endDate, position, summary, responsibilities, achievements, url, skills, location, location_type }) => {

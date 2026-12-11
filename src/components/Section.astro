@@ -1,4 +1,11 @@
 ---
+/**
+ * Page section with a terminal-style header:
+ *
+ *   [01] EXPERIENCIA ──────────────────────────── ~/experiencia
+ *
+ * The number and the path are decorative; the heading is the title alone.
+ */
 interface Props {
 	title?: string;
 	/** Turns the title into a link (e.g. to a dedicated page). */
@@ -6,37 +13,95 @@ interface Props {
 	className?: string;
 	/** Use 1 when the section is the page's main heading. */
 	headingLevel?: 1 | 2;
+	/** Two-digit index shown before the title. */
+	index?: string;
+	/** Path shown at the end of the rule; defaults to one derived from the title. */
+	path?: string;
 }
 
-const { className, title, titleHref, headingLevel = 2 } = Astro.props;
+const { className, title, titleHref, headingLevel = 2, index, path } = Astro.props;
 const Heading = `h${headingLevel}` as const;
-const headingId = title
-	? `section-${title
-			.toLowerCase()
-			.normalize("NFD")
-			.replace(/[\u0300-\u036f]/g, "")
-			.replace(/[^a-z0-9]+/g, "-")
-			.replace(/^-|-$/g, "")}`
-	: undefined;
+const slug = title
+	?.toLowerCase()
+	.normalize("NFD")
+	.replace(/[̀-ͯ]/g, "")
+	.replace(/[^a-z0-9]+/g, "-")
+	.replace(/^-|-$/g, "");
+const headingId = slug ? `section-${slug}` : undefined;
+const shownPath = path ?? (slug ? `~/${slug}` : undefined);
 ---
 
-<section class:list={["flex flex-col gap-6 print:gap-1", className]} aria-labelledby={headingId}>
+<section class:list={["flex min-w-0 flex-col gap-6 print:gap-1", className]} aria-labelledby={headingId}>
 	{
 		title && (
-			<Heading id={headingId} class:list={["leading-tight print:text-xl", headingLevel === 1 ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"]}>
-				{titleHref ? (
-					<a href={titleHref} class="group inline-flex items-center gap-2 transition-colors hover:text-skin-hue">
-						{title}
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none sm:size-6 print:hidden" aria-hidden="true">
-							<path d="M5 12h14" />
-							<path d="m12 5 7 7-7 7" />
-						</svg>
-					</a>
-				) : (
-					title
+			<div class="section-head rule" data-rule="single">
+				{index && (
+					<span class="section-head__index" aria-hidden="true">
+						[{index}]
+					</span>
 				)}
-			</Heading>
+				<Heading id={headingId} class:list={["section-head__title", { "section-head__title--page": headingLevel === 1 }]}>
+					{titleHref ? (
+						<a href={titleHref} class="section-head__link">
+							{title}
+							<span class="section-head__arrow" aria-hidden="true">
+								→
+							</span>
+						</a>
+					) : (
+						title
+					)}
+				</Heading>
+				<span class="f-fill" aria-hidden="true" />
+				{shownPath && (
+					<span class="section-head__path" aria-hidden="true">
+						{shownPath}
+					</span>
+				)}
+			</div>
 		)
 	}
 	<slot />
 </section>
+
+<style>
+	@reference "../styles/global.css";
+
+	.section-head {
+		@apply text-sm;
+	}
+
+	.section-head__index {
+		@apply text-term-yellow print:hidden;
+	}
+
+	.section-head__title {
+		@apply shrink-0 text-base font-bold tracking-wide uppercase sm:text-lg print:text-xl print:normal-case;
+	}
+
+	.section-head__title--page {
+		@apply text-xl sm:text-2xl;
+	}
+
+	.section-head__link {
+		@apply inline-flex items-center gap-2 transition-colors hover:text-skin-hue;
+	}
+
+	.section-head__arrow {
+		@apply text-skin-hue transition-transform motion-reduce:transition-none print:hidden;
+	}
+
+	.section-head__link:hover .section-head__arrow {
+		transform: translateX(0.5ch);
+	}
+
+	.section-head__path {
+		@apply hidden text-xs text-skin-muted sm:inline print:hidden;
+	}
+
+	@media print {
+		.section-head > :global(.f-fill) {
+			display: none;
+		}
+	}
+</style>

@@ -5,6 +5,8 @@ import { PROJECT_CATEGORIES, featuredProjects, projects } from "@/data/projects"
 
 interface Props {
 	className?: string;
+	/** Number shown in the section header. */
+	index?: string;
 	/** Full listing for /projects; otherwise the featured projects only. */
 	showAll?: boolean;
 	/** Featured projects shown on the home page. */
@@ -18,7 +20,7 @@ const others = projects.filter((project) => !project.featured);
 const categories = PROJECT_CATEGORIES.filter((category) => projects.some((project) => project.category === category));
 ---
 
-<Section className={className} title="Proyectos" titleHref={showAll ? undefined : "/projects"} headingLevel={showAll ? 1 : 2}>
+<Section index={Astro.props.index} className={className} title="Proyectos" titleHref={showAll ? undefined : "/projects"} headingLevel={showAll ? 1 : 2}>
 	{
 		showAll ? (
 			<>

@@ -7,6 +7,8 @@ import type { StoredSnapshot } from "@/lib/contributions/snapshot";
 
 interface Props {
 	className?: string;
+	/** Number shown in the section header. */
+	index?: string;
 }
 
 const { username, years } = await getContributions(stored as StoredSnapshot);
@@ -37,7 +39,7 @@ const selected = panels[0];
 const profileUrl = `https://github.com/${username}`;
 ---
 
-<Section className={Astro.props.className} title="Contribuciones">
+<Section index={Astro.props.index} className={Astro.props.className} title="Contribuciones">
 	{
 		!selected ? (
 			<p>No hay datos de contribuciones disponibles en este momento.</p>
