@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
+import { asciiCodeFrame } from "./src/lib/ascii/code-frame.ts";
 
 /**
  * Gruvbox token colours under WCAG AA (4.5:1) on the code background, replaced by darker
@@ -39,7 +40,7 @@ export default defineConfig({
       // Both themes are emitted as CSS variables; src/styles/prose.css picks one per colour scheme.
       themes: { light: "gruvbox-light-hard", dark: "gruvbox-dark-hard" },
       defaultColor: false,
-      transformers: [gruvboxContrast],
+      transformers: [gruvboxContrast, asciiCodeFrame],
     },
   },
   vite: {

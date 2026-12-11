@@ -5,17 +5,17 @@
  */
 
 .prose {
-	--prose-measure: 68ch;
+	--prose-measure: 72ch;
 	max-width: var(--prose-measure);
 	color: rgb(var(--color-text-base));
-	font-size: 1.0625rem;
-	line-height: 1.75;
+	font-size: 0.9375rem;
+	line-height: 1.8;
 	overflow-wrap: break-word;
 }
 
 @media (min-width: 640px) {
 	.prose {
-		font-size: 1.125rem;
+		font-size: 1rem;
 	}
 }
 
@@ -45,16 +45,37 @@
 	scroll-margin-top: 2rem;
 }
 
+/* Markdown heading marks, as in the source: "## Título". Decorative. */
 .prose h2 {
 	margin-top: 2.25em;
-	padding-top: 0.75em;
-	border-top: 1px solid rgb(var(--muted));
-	font-size: 1.5em;
+	font-size: 1.3em;
 }
 
 .prose h3 {
 	margin-top: 1.75em;
-	font-size: 1.2em;
+	font-size: 1.1em;
+}
+
+.prose h2::before,
+.prose h3::before,
+.prose h4::before {
+	font-weight: 400;
+	color: rgb(var(--term-yellow));
+}
+
+.prose h2::before {
+	content: "## ";
+	content: "## " / "";
+}
+
+.prose h3::before {
+	content: "### ";
+	content: "### " / "";
+}
+
+.prose h4::before {
+	content: "#### ";
+	content: "#### " / "";
 }
 
 .prose h4 {
@@ -94,15 +115,28 @@
 /* Lists */
 .prose ul,
 .prose ol {
-	padding-left: 1.5em;
+	padding-left: 3ch;
 }
 
 .prose ul {
-	list-style: disc;
+	list-style: none;
+}
+
+.prose ul > li {
+	position: relative;
+}
+
+.prose ul > li::before {
+	content: "-";
+	content: "-" / "";
+	position: absolute;
+	left: -2ch;
+	color: rgb(var(--color));
 }
 
 .prose ol {
-	list-style: decimal;
+	list-style: decimal-leading-zero;
+	padding-left: 4ch;
 }
 
 .prose li + li,
@@ -112,7 +146,7 @@
 }
 
 .prose li::marker {
-	color: rgb(var(--color));
+	color: rgb(var(--term-yellow));
 }
 
 .prose ol > li::marker {
@@ -120,24 +154,43 @@
 }
 
 /* Quotes and rules */
+/* Quotes as in an email reply: a ">" gutter. */
 .prose blockquote {
-	border-left: 3px solid rgb(var(--color));
-	padding-left: 1em;
+	border-left: 1px dashed rgb(var(--term-aqua));
+	padding-left: 2ch;
 	color: rgb(var(--color-text-muted));
 	font-style: italic;
 }
 
+.prose blockquote > :first-child::before {
+	content: "> ";
+	content: "> " / "";
+	font-style: normal;
+	font-weight: 700;
+	color: rgb(var(--term-aqua));
+}
+
+/* Thematic break: "* * *", centred. */
 .prose hr {
+	height: auto;
 	border: 0;
-	border-top: 1px solid rgb(var(--muted));
 	margin-block: 2.5em;
+	text-align: center;
+	color: rgb(var(--term-frame));
+	overflow: visible;
+}
+
+.prose hr::after {
+	content: "*   *   *";
+	content: "*   *   *" / "";
+	white-space: pre;
 }
 
 /* Images */
 .prose img {
 	max-width: 100%;
 	height: auto;
-	border-radius: 0.5rem;
+	border: 1px solid rgb(var(--term-frame));
 }
 
 .prose figcaption {
@@ -160,15 +213,24 @@
 
 .prose th,
 .prose td {
-	padding: 0.6em 0.75em;
-	border-bottom: 1px solid rgb(var(--muted));
+	padding: 0.5em 1ch;
+	border: 1px dashed rgb(var(--term-frame));
 	text-align: left;
 	vertical-align: top;
 }
 
+/* Code in a cell stays whole; a wide table scrolls on its own. */
+.prose td code {
+	overflow-wrap: normal;
+	white-space: nowrap;
+}
+
 .prose th {
-	font-weight: 650;
-	border-bottom-width: 2px;
+	font-weight: 700;
+	border-style: solid;
+	color: rgb(var(--term-yellow));
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
 }
 
 .prose tbody tr:hover {
@@ -177,33 +239,53 @@
 
 /* Inline code */
 .prose :not(pre) > code {
-	padding: 0.15em 0.35em;
-	border-radius: 0.3em;
-	background-color: rgb(var(--color-button-muted));
+	padding: 0.1em 0.5ch;
+	border: 1px solid rgba(var(--term-frame), 0.5);
+	background-color: rgb(var(--term-soft));
 	font-family: var(--font-mono, ui-monospace, monospace);
 	font-size: 0.85em;
 	overflow-wrap: anywhere;
 }
 
-/* Code blocks: Shiki emits both Gruvbox themes as variables (astro.config.mjs). */
-.prose pre {
-	overflow-x: auto;
-	padding: 1em 1.25em;
-	border: 1px solid rgb(var(--muted));
-	border-radius: 0.5rem;
+/*
+ * Code blocks: Shiki emits both Gruvbox themes as variables (astro.config.mjs) and the
+ * ascii-code-frame transformer draws the frame around them (src/lib/ascii/code-frame.ts).
+ * The code keeps Shiki's background, against which every token colour meets AA.
+ */
+.prose .code-frame {
 	font-size: 0.8125rem;
+}
+
+.prose .code-frame .frame__edge {
+	--f-color: rgb(var(--term-frame));
+}
+
+.prose .code-frame__lang {
+	color: rgb(var(--term-aqua));
+}
+
+.prose pre {
+	margin: 0;
+	overflow-x: auto;
+	padding: 0.75em 1.5ch;
+	font-size: inherit;
 	line-height: 1.7;
 	tab-size: 4;
 	-webkit-overflow-scrolling: touch;
 }
 
-/* Full-bleed code on phones: more room for long lines. */
-@media (max-width: 639px) {
-	.prose pre {
-		margin-inline: -1.25rem;
-		border-inline: 0;
-		border-radius: 0;
-	}
+.prose .code-copy {
+	font: inherit;
+	letter-spacing: 0;
+	text-transform: none;
+	color: rgb(var(--color-text-muted));
+	cursor: pointer;
+	transition: color 0.15s;
+}
+
+.prose .code-copy:hover,
+.prose .code-copy:focus-visible {
+	color: rgb(var(--color));
 }
 
 .prose pre:focus-visible {
@@ -241,5 +323,8 @@
 	.prose pre {
 		white-space: pre-wrap;
 		border: 1px solid #ccc;
+	}
+	.prose .code-copy {
+		display: none;
 	}
 }
