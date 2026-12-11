@@ -57,13 +57,27 @@ const profilesInfo = profiles.map(({ network, url }) => {
 });
 ---
 
-<button type="button" class="footer-button kb-fab no-print" aria-label="Abrir paleta de comandos">
+<button type="button" class="footer-button kb-fab no-print" aria-label="Abrir paleta de comandos" aria-haspopup="dialog">
 	<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 		<path d="M7 9a2 2 0 1 1 2 -2v10a2 2 0 1 1 -2 -2h10a2 2 0 1 1 -2 2v-10a2 2 0 1 1 2 2h-10"></path>
 	</svg>
 </button>
 
-<div id="hotkeypad" data-placeholder="Buscar comando" data-info={JSON.stringify(profilesInfo)}></div>
+<!--
+	hotkeypad renders into this element but gives it no dialog semantics, and titles its sections
+	with fixed <h4>s (no option to change them). The element is ours: it becomes a labelled modal
+	dialog whose <h3> title puts those sections at the right level of the dialog's own outline.
+-->
+<div
+	id="hotkeypad"
+	role="dialog"
+	aria-modal="true"
+	aria-labelledby="hotkeypad-title"
+	data-placeholder="Buscar comando"
+	data-info={JSON.stringify(profilesInfo)}
+>
+	<h3 id="hotkeypad-title" class="sr-only">Paleta de comandos</h3>
+</div>
 
 <template id="hotkeypad-footer">
 	<p><kbd>↩</kbd> para seleccionar</p>
@@ -134,6 +148,18 @@ const profilesInfo = profiles.map(({ network, url }) => {
 		},
 		...data,
 	]);
+
+	// Return focus to whatever opened the palette (hotkeypad leaves it on the hidden input).
+	// hotkeypad:close also fires for every Escape press while closed, hence the guard.
+	let opener: HTMLElement | null = null;
+	window.addEventListener("hotkeypad:open", () => {
+		opener = document.activeElement instanceof HTMLElement && !hotkeypad.instance.contains(document.activeElement) ? document.activeElement : null;
+	});
+	window.addEventListener("hotkeypad:close", () => {
+		const target = opener;
+		opener = null;
+		if (target?.isConnected) target.focus({ preventScroll: true });
+	});
 
 	document.querySelectorAll(".footer-button").forEach((button) => {
 		button.addEventListener("click", () => {
