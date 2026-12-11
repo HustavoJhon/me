@@ -88,10 +88,18 @@ Set `basics.theme` in `cv.json` to one of the themes in `public/themes/themes.cs
 The site is drawn as a terminal: one monospaced grid, frames made of characters, prompts and an editor-style status line.
 
 - **Font.** JetBrains Mono (OFL), self-hosted in `public/fonts/` as a variable subset with box-drawing and block glyphs, so every frame character comes from the same font. Ligatures are off: they would merge characters of the ASCII art.
-- **Tokens.** `src/styles/global.css` defines the terminal colours (`term-*` utilities: yellow, orange, green, aqua, blue, red, purple, frame, soft) for light and dark. Text colours reach WCAG AA on the fill and on panels; frames are decorative (3:1).
+- **Tokens.** `src/styles/global.css` defines the terminal colours (`term-*` utilities: yellow, orange, green, aqua, blue, red, purple, magenta, pink, frame, soft) for light and dark. Accents are purple and pink, with yellow as a secondary colour (dates). Text colours reach WCAG AA on the fill and on panels; frames are decorative (3:1).
 - **Frames.** `src/components/ascii/AsciiFrame.astro` draws a box with variants `single`, `double`, `heavy`, `rounded`, `ascii` and `dashed`, a title and labels set into the border, and `FrameDivider.astro` for `├──┤` rows; `AsciiRule.astro` draws horizontal rules. Corners are glyphs and straight runs are strings of glyphs cut by `overflow: hidden` (`src/styles/ascii.css`), so frames fit any width without stretching characters or scrolling sideways. The glyph sets live in `src/lib/ascii/frames.ts`; a test keeps the stylesheet in sync. Conventions: double for windows (home), single/dashed for cards, rounded for panels, heavy for code blocks.
 - **Code blocks.** A Shiki transformer (`src/lib/ascii/code-frame.ts`) frames every Markdown code block with its language; post pages add a copy button.
-- **Pac-Man logo.** `src/lib/ascii/mascots/characters/pacman.ts` describes a sphere with a moving wedge-shaped mouth, drawn into character cells by the shared mascot engine `src/lib/ascii/mascots/engine.ts` (lighting and depth pick the character), with pellets eaten on each bite and a particle trail. It is a pure function of time: the build renders the static frame shown without JavaScript, canvas or under reduced motion, and `src/components/PacmanLogo.astro` animates it on a canvas only while it is visible (30 fps; 20 fps and fewer cells on small or slow devices), with a pause button.
+- **Mascots.** ASCII characters drawn as 3D solids by one engine, `src/lib/ascii/mascots/engine.ts`: each character cell casts a ray, the character's tracer returns the surface and its material, and lighting and depth pick a character from the material's ramp. A character (`src/lib/ascii/mascots/characters/`) only defines its geometry, materials, pose over time and particles; `registry.ts` lists them. Everything is a pure function of time, so the build renders the static frame shown without JavaScript, canvas or under reduced motion. `src/components/ascii/Mascot.astro` shows one, and animates it on a canvas only while it is visible (30 fps; 20 fps and fewer cells on small or slow devices), with a pause button:
+
+  ```astro
+  <Mascot mascot="pacman" />
+  <Mascot mascot={{ character: "pacman", size: "small", density: "medium", accent: "pink", animation: false }} />
+  ```
+
+  Identity colours per character and the accents (purple, pink, green, which colour trails and particles) live in `src/styles/global.css`. To add a character, write its file against `types.ts`, register it and give it colours there.
+- **Pac-Man.** A sphere with a moving wedge-shaped mouth, pellets eaten on each bite and a particle trail.
 
 ## Commands
 

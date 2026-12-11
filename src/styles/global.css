@@ -98,11 +98,6 @@
 		--term-pink: 160, 70, 111; /* #a0466f, 4.6:1 on the soft panel */
 		--term-frame: 146, 131, 116; /* #928374 */
 		--term-soft: 242, 229, 188; /* #f2e5bc, panels */
-		/* Pac-Man: body light to shadow, mouth, eye. Graphics only (3:1). */
-		--pac-hi: 181, 118, 20;
-		--pac-lo: 121, 79, 13;
-		--pac-mouth: 157, 0, 6;
-		--pac-trail: 146, 131, 116;
 
 		/* Grid of the ASCII interface: one character cell. */
 		--cell-w: 1ch;
@@ -121,10 +116,38 @@
 		--term-pink: 211, 134, 155; /* #d3869b, 5.4:1 on the soft panel */
 		--term-frame: 124, 111, 100; /* #7c6f64 */
 		--term-soft: 40, 40, 40; /* #282828 */
-		--pac-hi: 250, 189, 47;
-		--pac-lo: 152, 104, 22;
-		--pac-mouth: 251, 73, 52;
-		--pac-trail: 146, 131, 116;
+	}
+}
+
+/*
+ * ASCII mascots (src/components/ascii/Mascot.astro). Each character keeps its identity
+ * colours in both themes: body and second surface from shadow to light, detail and eye.
+ * The accent only colours trails and particles. Graphics only (3:1). RGB triplets.
+ */
+@layer base {
+	[data-mascot] {
+		--m-accent: var(--term-magenta);
+	}
+	[data-mascot][data-accent="pink"] {
+		--m-accent: var(--term-pink);
+	}
+	[data-mascot][data-accent="green"] {
+		--m-accent: var(--term-green);
+	}
+
+	/* Pac-Man: yellow body, red mouth. */
+	[data-mascot="pacman"] {
+		--m-body-hi: 181, 118, 20;
+		--m-body-lo: 121, 79, 13;
+		--m-alt-hi: var(--m-body-hi);
+		--m-alt-lo: var(--m-body-lo);
+		--m-detail: 157, 0, 6;
+		--m-eye: var(--m-detail);
+	}
+	.dark [data-mascot="pacman"] {
+		--m-body-hi: 250, 189, 47;
+		--m-body-lo: 152, 104, 22;
+		--m-detail: 251, 73, 52;
 	}
 }
 

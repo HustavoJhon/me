@@ -1,0 +1,162 @@
+---
+/**
+ * An ASCII mascot from the registry (src/lib/ascii/mascots), as a figure.
+ *
+ * The build renders one frame as coloured text, so the figure is there without JavaScript,
+ * without canvas and under reduced motion. mascot-canvas.ts then animates it with the same
+ * engine. Colours come from the character's identity tokens and the chosen accent.
+ *
+ *   <Mascot mascot="pacman" />
+ *   <Mascot mascot={{ character: "penguin", size: "large", accent: "pink" }} />
+ */
+import { createBuffer, frameToRuns, renderMascot } from "@/lib/ascii/mascots/engine";
+import { getMascot, gridFor, resolveMascot, type MascotConfig, type MascotInput } from "@/lib/ascii/mascots/registry";
+import { INK } from "@/lib/ascii/mascots/types";
+
+interface Props {
+	mascot: MascotInput;
+	/** Defaults for fields the mascot input leaves out (e.g. a smaller size inside cards). */
+	defaults?: Partial<Omit<MascotConfig, "character">>;
+	/** Accessible name; the character's description by default. */
+	label?: string;
+	class?: string;
+}
+
+const { mascot, defaults, label, class: className } = Astro.props;
+const config = resolveMascot(mascot, defaults);
+const character = getMascot(config.character);
+const { cols, rows } = gridFor(character, config.density);
+
+/** Static markup: one class per colour role ("b", "a", "d"...) and light level (0-4). */
+const CLASS: Partial<Record<number, string>> = { [INK.body]: "b", [INK.alt]: "a", [INK.detail]: "d", [INK.eye]: "e", [INK.particle]: "p", [INK.trail]: "t" };
+const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const staticHtml = frameToRuns(renderMascot(createBuffer(cols, rows), character, character.staticTime))
+	.map((runs) => runs.map(({ text, kind, level }) => (CLASS[kind] ? `<span class="${CLASS[kind]}${level}">${escape(text)}</span>` : escape(text))).join(""))
+	.join("\n");
+---
+
+<figure
+	class:list={["mascot no-print", className]}
+	data-mascot={character.id}
+	data-animate={String(config.animation)}
+	data-density={config.density}
+	data-size={config.size}
+	data-accent={config.accent}
+	style={`--mascot-cols: ${cols}; --mascot-rows: ${rows};`}
+>
+	<div class="mascot__stage" data-mascot-stage role="img" aria-label={label ?? character.label}>
+		<pre class="mascot__static" data-mascot-static aria-hidden="true" set:html={staticHtml} />
+		{config.animation && <canvas class="mascot__canvas" aria-hidden="true" hidden />}
+	</div>
+	<figcaption class="mascot__bar">
+		<span aria-hidden="true" class="mascot__status" data-mascot-status>{character.file} · static</span>
+		{
+			config.animation && (
+				// On one line: the button keeps white space.
+				<button type="button" class="mascot__toggle" data-mascot-toggle hidden><span data-mascot-toggle-text>[ || pausa</span><span class="sr-only"> la animación de {character.id}</span> ]</button>
+			)
+		}
+	</figcaption>
+</figure>
+
+<script>
+	import "./mascot-canvas";
+</script>
+
+<style>
+	@reference "../../styles/global.css";
+
+	.mascot {
+		@apply m-0 flex w-full min-w-0 flex-col gap-1;
+	}
+
+	.mascot[data-size="small"] {
+		max-width: 15rem;
+	}
+
+	.mascot[data-size="medium"] {
+		max-width: 24rem;
+	}
+
+	/* cols × rows cells of 0.6em × 1.2em: the static text and the canvas share this box. */
+	.mascot__stage {
+		position: relative;
+		width: 100%;
+		aspect-ratio: calc(var(--mascot-cols) * 0.6) / calc(var(--mascot-rows) * 1.2);
+		container-type: inline-size;
+		overflow: hidden;
+	}
+
+	.mascot__static,
+	.mascot__canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+	}
+
+	.mascot__static {
+		font-family: var(--font-mono);
+		font-size: calc(100cqi / (var(--mascot-cols) * 0.6));
+		line-height: 1.2;
+		font-variant-ligatures: none;
+		white-space: pre;
+		color: rgb(var(--m-body-lo));
+	}
+
+	.mascot__static :global(.b0) {
+		color: rgb(var(--m-body-lo));
+	}
+	.mascot__static :global(.b1) {
+		color: color-mix(in srgb, rgb(var(--m-body-hi)) 25%, rgb(var(--m-body-lo)));
+	}
+	.mascot__static :global(.b2) {
+		color: color-mix(in srgb, rgb(var(--m-body-hi)) 50%, rgb(var(--m-body-lo)));
+	}
+	.mascot__static :global(.b3) {
+		color: color-mix(in srgb, rgb(var(--m-body-hi)) 75%, rgb(var(--m-body-lo)));
+	}
+	.mascot__static :global(.b4) {
+		color: rgb(var(--m-body-hi));
+	}
+	.mascot__static :global(.a0) {
+		color: rgb(var(--m-alt-lo));
+	}
+	.mascot__static :global(.a1) {
+		color: color-mix(in srgb, rgb(var(--m-alt-hi)) 25%, rgb(var(--m-alt-lo)));
+	}
+	.mascot__static :global(.a2) {
+		color: color-mix(in srgb, rgb(var(--m-alt-hi)) 50%, rgb(var(--m-alt-lo)));
+	}
+	.mascot__static :global(.a3) {
+		color: color-mix(in srgb, rgb(var(--m-alt-hi)) 75%, rgb(var(--m-alt-lo)));
+	}
+	.mascot__static :global(.a4) {
+		color: rgb(var(--m-alt-hi));
+	}
+	.mascot__static :global([class^="d"]) {
+		color: rgba(var(--m-detail), 0.85);
+	}
+	.mascot__static :global([class^="e"]) {
+		color: rgb(var(--m-eye));
+	}
+	.mascot__static :global([class^="p"]) {
+		color: rgb(var(--color-text-base));
+	}
+	.mascot__static :global([class^="t"]) {
+		color: rgba(var(--m-accent), 0.75);
+	}
+
+	.mascot__bar {
+		@apply flex items-center justify-between gap-2 text-xs text-skin-muted;
+	}
+
+	.mascot__status {
+		@apply min-w-0 truncate;
+	}
+
+	.mascot__toggle {
+		@apply inline-flex min-h-8 shrink-0 items-center px-1 text-xs whitespace-pre text-skin-muted transition-colors hover:text-skin-hue focus-visible:text-skin-hue;
+	}
+</style>

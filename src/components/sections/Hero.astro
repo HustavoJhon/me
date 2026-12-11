@@ -1,6 +1,6 @@
 ---
 /**
- * Home page header, drawn as a terminal window: the Pac-Man logo, a few prompts with the
+ * Home page header, drawn as a terminal window: the ASCII mascot, a few prompts with the
  * profile (`whoami`, `cat about.txt`), links, and a fetch-style summary built only from
  * cv.json and the project list. Prompts are decoration; headings and text stay plain.
  * In print it becomes the CV header: name and contact beside "Sobre mí".
@@ -8,7 +8,7 @@
 import { basics, work, interests, languages } from "@cv";
 import AsciiFrame from "@/components/ascii/AsciiFrame.astro";
 import FrameDivider from "@/components/ascii/FrameDivider.astro";
-import PacmanLogo from "@/components/PacmanLogo.astro";
+import Mascot from "@/components/ascii/Mascot.astro";
 import { projects } from "@/data/projects";
 import { getPosts } from "@/lib/blog/collection";
 
@@ -36,7 +36,7 @@ const fetchRows = [
 
 	<div class="hero__grid">
 		<div class="hero__logo">
-			<PacmanLogo />
+			<Mascot mascot={{ character: "pacman", size: "large" }} />
 		</div>
 
 		<div class="hero__term">
