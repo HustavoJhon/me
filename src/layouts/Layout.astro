@@ -183,29 +183,37 @@ const imageAlt = preview.alt;
 					box-sizing: border-box;
 				}
 
+				/* One monospaced grid for the whole interface: every character is one cell wide. */
+				html {
+					font-family: var(--font-mono);
+					font-variant-ligatures: none;
+					-webkit-text-size-adjust: 100%;
+					text-size-adjust: 100%;
+					scrollbar-color: rgb(var(--term-frame)) rgb(var(--color-fill));
+				}
+
+				body {
+					@apply text-skin-base;
+				}
+
+				::selection {
+					background-color: rgb(var(--color));
+					color: rgb(var(--color-text-inverted));
+				}
+
 				h1,
 				h2,
 				h3,
 				h4 {
 					@apply text-skin-base;
 					margin: 0;
-					font-family:
-						system-ui,
-						-apple-system,
-						BlinkMacSystemFont,
-						"Segoe UI",
-						Roboto,
-						Oxygen,
-						Ubuntu,
-						Cantarell,
-						"Open Sans",
-						"Helvetica Neue",
-						sans-serif;
+					font-family: var(--font-mono);
+					letter-spacing: -0.01em;
 				}
 
 				p {
 					@apply text-sm text-skin-muted;
-					line-height: 1.5;
+					line-height: 1.6;
 					text-wrap: pretty;
 				}
 
