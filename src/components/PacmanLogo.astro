@@ -1,0 +1,237 @@
+---
+/**
+ * Personal logo: a 3D Pac-Man made of characters (src/lib/pacman/render.ts).
+ *
+ * The build renders one frame as coloured text, so the logo is there without JavaScript,
+ * without canvas and under reduced motion. When canvas works, a script swaps in the animated
+ * version: it runs only while visible, on a visible tab, at 30 fps (20 on small or slow
+ * devices, with fewer cells), and starts paused when the visitor prefers reduced motion.
+ * The pause button covers WCAG 2.2.2 (pause, stop, hide).
+ */
+import { KIND, STATIC_TIME, createBuffer, frameToRuns, renderFrame } from "@/lib/pacman/render";
+
+const COLS = 56;
+const ROWS = 24;
+const CLASS: Record<number, string> = { [KIND.body]: "b", [KIND.mouth]: "m", [KIND.pellet]: "p", [KIND.trail]: "t" };
+
+const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const staticHtml = frameToRuns(renderFrame(createBuffer(COLS, ROWS), STATIC_TIME))
+	.map((runs) => runs.map(({ text, kind, level }) => (CLASS[kind] ? `<span class="${CLASS[kind]}${level}">${escape(text)}</span>` : escape(text))).join(""))
+	.join("\n");
+---
+
+<figure class="pacman no-print" data-pacman data-cols={COLS} data-rows={ROWS}>
+	<div class="pacman__stage" role="img" aria-label="Logo: Pac-Man tridimensional dibujado con caracteres ASCII, girando y comiendo puntos">
+		<pre class="pacman__static" aria-hidden="true" set:html={staticHtml} />
+		<canvas class="pacman__canvas" aria-hidden="true" hidden></canvas>
+	</div>
+	<figcaption class="pacman__bar">
+		<span aria-hidden="true" class="pacman__fps" data-pacman-status>pacman.ts · static</span>
+		<button type="button" class="pacman__toggle" data-pacman-toggle hidden>[ || pausa ]</button>
+	</figcaption>
+</figure>
+
+<script>
+	import { KIND, STATIC_TIME, createBuffer, renderFrame, shadeLevel, SHADE_LEVELS, type FrameBuffer } from "@/lib/pacman/render";
+
+	const CELL_ASPECT = 2; // line-height 1.2 / glyph advance 0.6
+
+	for (const root of document.querySelectorAll<HTMLElement>("[data-pacman]")) {
+		const stage = root.querySelector<HTMLElement>(".pacman__stage")!;
+		const canvas = root.querySelector<HTMLCanvasElement>("canvas")!;
+		const staticFrame = root.querySelector<HTMLElement>(".pacman__static")!;
+		const toggle = root.querySelector<HTMLButtonElement>("[data-pacman-toggle]")!;
+		const status = root.querySelector<HTMLElement>("[data-pacman-status]")!;
+		const ctx = canvas.getContext("2d", { alpha: true });
+		if (!ctx) continue; // No canvas: the static frame stays.
+
+		const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const nav = navigator as Navigator & { deviceMemory?: number };
+		const light = window.matchMedia("(max-width: 640px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 2;
+		const cols = light ? 40 : Number(root.dataset.cols);
+		const rows = Math.round((cols * Number(root.dataset.rows)) / Number(root.dataset.cols));
+		const fps = light ? 20 : 30;
+		const buf: FrameBuffer = createBuffer(cols, rows);
+
+		let palette: Record<number, string[]> = {};
+		const readPalette = () => {
+			const css = getComputedStyle(document.documentElement);
+			const rgb = (name: string) => css.getPropertyValue(name).trim();
+			const [hi, lo] = [rgb("--pac-hi"), rgb("--pac-lo")].map((value) => value.split(",").map(Number));
+			const levels = Array.from({ length: SHADE_LEVELS }, (_, l) => l / (SHADE_LEVELS - 1));
+			palette = {
+				[KIND.body]: levels.map((f) => `rgb(${lo.map((c, i) => Math.round(c + (hi[i] - c) * f)).join(",")})`),
+				[KIND.mouth]: levels.map((f) => `rgba(${rgb("--pac-mouth")}, ${0.55 + 0.45 * f})`),
+				[KIND.pellet]: levels.map(() => `rgb(${rgb("--color-text-base")})`),
+				[KIND.trail]: levels.map((f) => `rgba(${rgb("--pac-trail")}, ${0.25 + 0.75 * f})`),
+			};
+		};
+
+		let cellW = 0;
+		let cellH = 0;
+		const resize = () => {
+			const { width, height } = stage.getBoundingClientRect();
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			canvas.width = Math.round(width * dpr);
+			canvas.height = Math.round(height * dpr);
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			cellW = width / cols;
+			cellH = height / rows;
+			ctx.font = `${(cellW / 0.6).toFixed(2)}px "JetBrains Mono", monospace`;
+			ctx.textAlign = "center";
+			ctx.textBaseline = "middle";
+		};
+
+		let time = STATIC_TIME;
+		const draw = () => {
+			renderFrame(buf, time, { cellAspect: CELL_ASPECT });
+			ctx.clearRect(0, 0, canvas.width, canvas.height);
+			const { chars, kinds, shade } = buf;
+			// Group by colour: one fillStyle change per bucket, not per cell.
+			for (const kind of [KIND.trail, KIND.pellet, KIND.mouth, KIND.body]) {
+				for (let level = 0; level < SHADE_LEVELS; level++) {
+					ctx.fillStyle = palette[kind][level];
+					for (let k = 0; k < chars.length; k++) {
+						if (kinds[k] !== kind || chars[k] === " " || shadeLevel(shade[k]) !== level) continue;
+						ctx.fillText(chars[k], (k % cols) * cellW + cellW / 2, Math.floor(k / cols) * cellH + cellH / 2);
+					}
+				}
+			}
+		};
+
+		let frame = 0;
+		let last = 0;
+		let running = false;
+		let visible = true;
+		let paused = reduceMotion.matches;
+
+		const tick = (now: number) => {
+			if (!running) return;
+			frame = requestAnimationFrame(tick);
+			if (last && now - last < 1000 / fps - 2) return;
+			time += last ? Math.min(now - last, 100) / 1000 : 0;
+			last = now;
+			draw();
+		};
+
+		const update = () => {
+			const play = visible && !paused && !document.hidden;
+			if (play && !running) {
+				running = true;
+				last = 0;
+				frame = requestAnimationFrame(tick);
+			} else if (!play && running) {
+				running = false;
+				cancelAnimationFrame(frame);
+			}
+			toggle.textContent = paused ? "[ > animar ]" : "[ || pausa ]";
+			status.textContent = `pacman.ts · ${cols}×${rows} · ${paused ? "pausa" : `${fps} fps`}`;
+		};
+
+		toggle.addEventListener("click", () => {
+			paused = !paused;
+			update();
+		});
+		reduceMotion.addEventListener("change", () => {
+			paused = reduceMotion.matches;
+			update();
+		});
+		document.addEventListener("visibilitychange", update);
+		new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting;
+			update();
+		}).observe(stage);
+		new ResizeObserver(() => {
+			resize();
+			draw();
+		}).observe(stage);
+		new MutationObserver(() => {
+			readPalette();
+			draw();
+		}).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+		const start = () => {
+			readPalette();
+			resize();
+			draw();
+			canvas.hidden = false;
+			staticFrame.hidden = true;
+			toggle.hidden = false;
+			update();
+		};
+		// Glyph positions are explicit, but wait briefly for the font so the shapes match.
+		Promise.race([document.fonts.load('16px "JetBrains Mono"'), new Promise((r) => setTimeout(r, 1500))]).then(start, start);
+	}
+</script>
+
+<style>
+	@reference "../styles/global.css";
+
+	.pacman {
+		@apply m-0 flex w-full min-w-0 flex-col gap-1;
+	}
+
+	/* 56 × 24 cells of 0.6em × 1.2em: the static text and the canvas share this box. */
+	.pacman__stage {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 33.6 / 28.8;
+		container-type: inline-size;
+		overflow: hidden;
+	}
+
+	.pacman__static,
+	.pacman__canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+	}
+
+	.pacman__static {
+		font-family: var(--font-mono);
+		font-size: calc(100cqi / 33.6);
+		line-height: 1.2;
+		font-variant-ligatures: none;
+		white-space: pre;
+		color: rgb(var(--pac-lo));
+	}
+
+	.pacman__static :global(.b0) {
+		color: rgb(var(--pac-lo));
+	}
+	.pacman__static :global(.b1) {
+		color: color-mix(in srgb, rgb(var(--pac-hi)) 25%, rgb(var(--pac-lo)));
+	}
+	.pacman__static :global(.b2) {
+		color: color-mix(in srgb, rgb(var(--pac-hi)) 50%, rgb(var(--pac-lo)));
+	}
+	.pacman__static :global(.b3) {
+		color: color-mix(in srgb, rgb(var(--pac-hi)) 75%, rgb(var(--pac-lo)));
+	}
+	.pacman__static :global(.b4) {
+		color: rgb(var(--pac-hi));
+	}
+	.pacman__static :global([class^="m"]) {
+		color: rgba(var(--pac-mouth), 0.85);
+	}
+	.pacman__static :global([class^="p"]) {
+		color: rgb(var(--color-text-base));
+	}
+	.pacman__static :global([class^="t"]) {
+		color: rgba(var(--pac-trail), 0.75);
+	}
+
+	.pacman__bar {
+		@apply flex items-center justify-between gap-2 text-xs text-skin-muted;
+	}
+
+	.pacman__fps {
+		@apply truncate;
+	}
+
+	.pacman__toggle {
+		@apply inline-flex min-h-8 shrink-0 items-center px-1 text-xs whitespace-pre text-skin-muted transition-colors hover:text-skin-hue focus-visible:text-skin-hue;
+	}
+</style>
