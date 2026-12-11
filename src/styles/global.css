@@ -116,3 +116,15 @@
 		--pac-trail: 146, 131, 116;
 	}
 }
+
+/* Page changes: a short cross-fade between documents, no script needed. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.18s;
+}
