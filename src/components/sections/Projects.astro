@@ -1,7 +1,7 @@
 ---
 import ProjectCard from "@/components/ProjectCard.astro";
 import Section from "../Section.astro";
-import { PROJECT_CATEGORIES, featuredProjects, projects } from "@/data/projects";
+import { HOME_PROJECTS, PROJECT_CATEGORIES, featuredProjects, projects } from "@/data/projects";
 
 interface Props {
 	className?: string;
@@ -13,7 +13,7 @@ interface Props {
 	limit?: number;
 }
 
-const { className, showAll = false, limit = 4 } = Astro.props;
+const { className, showAll = false, limit = HOME_PROJECTS } = Astro.props;
 
 const featured = featuredProjects();
 const others = projects.filter((project) => !project.featured);
@@ -47,9 +47,9 @@ const categories = PROJECT_CATEGORIES.filter((category) => projects.some((projec
 						<span class="f-fill" aria-hidden="true" />
 						<span class="text-xs text-skin-muted" aria-hidden="true">{featured.length}</span>
 					</div>
-					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+					<div class="project-grid">
 						{featured.map((project, i) => (
-							<ProjectCard project={project} number={i + 1} wide={i === 0 && featured.length % 2 === 1} />
+							<ProjectCard project={project} number={i + 1} />
 						))}
 					</div>
 				</section>
@@ -60,7 +60,7 @@ const categories = PROJECT_CATEGORIES.filter((category) => projects.some((projec
 						<span class="f-fill" aria-hidden="true" />
 						<span class="text-xs text-skin-muted" aria-hidden="true">{others.length}</span>
 					</div>
-					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+					<div class="project-grid">
 						{others.map((project, i) => (
 							<ProjectCard project={project} number={featured.length + i + 1} variant="compact" />
 						))}
@@ -69,7 +69,7 @@ const categories = PROJECT_CATEGORIES.filter((category) => projects.some((projec
 			</>
 		) : (
 			<>
-				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+				<div class="project-grid">
 					{featured.slice(0, limit).map((project, i) => (
 						<ProjectCard project={project} number={i + 1} showHighlights={false} />
 					))}
@@ -107,6 +107,11 @@ const categories = PROJECT_CATEGORIES.filter((category) => projects.some((projec
 
 <style>
 	@reference "../../styles/global.css";
+
+	/* One column on phones, two on tablets, three from laptops. */
+	.project-grid {
+		@apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3;
+	}
 
 	.group-title h2 {
 		@apply text-sm font-bold tracking-wide text-term-pink uppercase;

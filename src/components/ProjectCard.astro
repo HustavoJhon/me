@@ -2,14 +2,17 @@
 /**
  * A project as a terminal panel:
  *
- *   ┌─[ 01 SENTRI ]──────────── ● en desarrollo ─┐
- *   │ screenshot                                 │
- *   │ terminal y cli                             │
- *   │ Rust / Ratatui / SQLite                    │
- *   │ description                                │
- *   ├────────────────────────────────────────────┤
- *   │ [ código ] [ demo ↗ ]   HustavoJhon/sentri │
- *   └────────────────────────────────────────────┘
+ *   ┌─[ 01 SENTRI ]───── ● en desarrollo ─┐
+ *   │ small screenshot strip              │
+ *   │ terminal y cli                      │
+ *   │ Rust / Ratatui / SQLite             │
+ *   │ description                         │
+ *   ├─────────────────────────────────────┤
+ *   │ [ código ] [ demo ↗ ]  HustavoJhon/… │
+ *   └─────────────────────────────────────┘
+ *
+ * Sized for a three-column grid: the screenshot is a short strip cropped from the top left,
+ * the same height on every card, so rows line up.
  *
  * Only verified data from src/data/projects.ts: the status links to where the repository
  * states it, the demo appears only when there is one, the image is a real screenshot.
@@ -29,11 +32,9 @@ interface Props {
 	headingLevel?: 2 | 3;
 	/** Show the highlights list (off on the home page to keep it short). */
 	showHighlights?: boolean;
-	/** Span two grid columns, preview beside the text (from the md breakpoint). */
-	wide?: boolean;
 }
 
-const { project, number, variant = "full", headingLevel = 3, showHighlights = true, wide = false } = Astro.props;
+const { project, number, variant = "full", headingLevel = 3, showHighlights = true } = Astro.props;
 const { id, name, description, highlights, category, tech, repo, demo, image, status } = project;
 const stack = tech.map((techId) => TECH[techId]);
 const repoPath = new URL(repo).pathname.slice(1);
@@ -44,7 +45,7 @@ const titleId = `project-${id}`;
 	as="article"
 	variant={variant === "full" ? "single" : "dashed"}
 	padding="sm"
-	class:list={["project-card", { "project-card--wide": wide }]}
+	class="project-card"
 	data-category={category}
 	aria-labelledby={titleId}
 >
@@ -93,7 +94,7 @@ const titleId = `project-${id}`;
 						</span>
 						<span class="flex gap-3 text-term-frame">
 							{stack.slice(0, 4).map(({ icon }) => (
-								<TechIcon icon={icon} class="size-5" />
+								<TechIcon icon={icon} class="size-4" />
 							))}
 						</span>
 						<span class="text-xs text-skin-muted">-- sin captura pública --</span>
@@ -176,8 +177,9 @@ const titleId = `project-${id}`;
 		min-width: 0;
 	}
 
+	/* Relative, so the screen reader text inside is clipped with it and cannot widen the page. */
 	.project-card__status {
-		@apply block truncate;
+		@apply relative block truncate;
 	}
 
 	.project-card__number {
@@ -196,20 +198,8 @@ const titleId = `project-${id}`;
 		@apply flex flex-1 flex-col gap-3;
 	}
 
-	.project-card--wide {
-		@apply md:col-span-2;
-	}
-
-	.project-card--wide .project-card__layout {
-		@apply md:flex-row md:gap-5;
-	}
-
-	.project-card--wide .project-card__media {
-		@apply md:aspect-auto md:w-1/2 md:shrink-0;
-	}
-
 	.project-card__media {
-		@apply m-0 aspect-video overflow-hidden border border-term-frame/60 bg-[#1d2021];
+		@apply m-0 h-24 shrink-0 overflow-hidden border border-term-frame/60 bg-[#1d2021];
 	}
 
 	.project-card__media img {
@@ -221,7 +211,7 @@ const titleId = `project-${id}`;
 	}
 
 	.project-card__media--empty {
-		@apply flex flex-col items-center justify-center gap-3 bg-term-soft text-sm;
+		@apply flex flex-col items-center justify-center gap-1.5 bg-term-soft text-sm;
 	}
 
 	.project-card__text {

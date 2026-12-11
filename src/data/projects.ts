@@ -150,6 +150,7 @@ export const projects: Project[] = [
 		tech: ["bun", "typescript", "hono", "postgresql", "drizzle", "react", "tanstack"],
 		repo: `${GITHUB}/wasiyuq`,
 		status: { label: "En reconstrucción", source: `${GITHUB}/wasiyuq#readme` },
+		featured: true,
 	},
 	{
 		id: "fade",
@@ -218,6 +219,9 @@ export const projects: Project[] = [
 		repo: `${GITHUB}/university`,
 	},
 ];
+
+/** Featured projects on the home page: two rows of three on desktop. */
+export const HOME_PROJECTS = 6;
 
 /** Featured first, keeping the curated order inside each group. */
 export const sortedProjects = (list: readonly Project[] = projects): Project[] =>

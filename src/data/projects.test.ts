@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { PROJECT_CATEGORIES, featuredProjects, projects, sortedProjects } from "./projects.ts";
+import { HOME_PROJECTS, PROJECT_CATEGORIES, featuredProjects, projects, sortedProjects } from "./projects.ts";
 import { TECH } from "../lib/tech/index.ts";
 
 const publicDir = new URL("../../public/", import.meta.url);
@@ -46,7 +46,7 @@ test("project images exist in public/ and have alt text", () => {
 
 test("featured projects come first and fill the home page", () => {
 	const featured = featuredProjects();
-	assert.ok(featured.length >= 4, "the home page shows four featured projects");
+	assert.ok(featured.length >= HOME_PROJECTS, `the home page shows ${HOME_PROJECTS} featured projects`);
 	const sorted = sortedProjects();
 	assert.deepEqual(sorted.slice(0, featured.length), featured);
 	assert.equal(sorted.length, projects.length);
