@@ -1,6 +1,7 @@
 /**
  * Ray tests for building characters out of simple solids. Rays are o + d·t in model space;
  * every function is allocation-free so a tracer can call it for each cell of each frame.
+ * Tuples are read by index: destructuring them would run the iterator on every call.
  */
 
 /** Rotation R = Ry(yaw) · Rx(pitch) · Rz(roll), row-major, as the engine uses for the model. */
@@ -36,8 +37,8 @@ export interface LocalRay {
 export const localRay = (): LocalRay => ({ ox: 0, oy: 0, oz: 0, dx: 0, dy: 0, dz: 0 });
 
 /** The ray o + d·t seen from inside a joint (Rᵀ · (o - pivot), Rᵀ · d); t is unchanged. */
-export function toJoint({ pivot: [px, py, pz], r }: Joint, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, out: LocalRay): LocalRay {
-	const x = ox - px, y = oy - py, z = oz - pz;
+export function toJoint({ pivot, r }: Joint, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, out: LocalRay): LocalRay {
+	const x = ox - pivot[0], y = oy - pivot[1], z = oz - pivot[2];
 	out.ox = r[0] * x + r[3] * y + r[6] * z;
 	out.oy = r[1] * x + r[4] * y + r[7] * z;
 	out.oz = r[2] * x + r[5] * y + r[8] * z;
@@ -54,6 +55,13 @@ export function fromJoint({ r }: Joint, nx: number, ny: number, nz: number, out:
 	out.nz = r[6] * nx + r[7] * ny + r[8] * nz;
 }
 
+/** Whether the ray misses a sphere entirely: a cheap test before the parts inside it. */
+export function missesSphere(c: readonly [number, number, number], radius: number, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): boolean {
+	const px = ox - c[0], py = oy - c[1], pz = oz - c[2];
+	const b = px * dx + py * dy + pz * dz;
+	return b * b - (px * px + py * py + pz * pz - radius * radius) < 0;
+}
+
 /** An axis-aligned ellipsoid: centre and radii. */
 export interface Ellipsoid {
 	c: readonly [number, number, number];
@@ -61,14 +69,15 @@ export interface Ellipsoid {
 }
 
 /** Nearest positive distance to an ellipsoid along the ray, or Infinity. */
-export function hitEllipsoid({ c: [cx, cy, cz], r: [rx, ry, rz] }: Ellipsoid, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): number {
+export function hitEllipsoid({ c, r }: Ellipsoid, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): number {
 	// Scale space so the ellipsoid becomes a unit sphere; t stays the same parameter.
-	const px = (ox - cx) / rx, py = (oy - cy) / ry, pz = (oz - cz) / rz;
+	const rx = r[0], ry = r[1], rz = r[2];
+	const px = (ox - c[0]) / rx, py = (oy - c[1]) / ry, pz = (oz - c[2]) / rz;
 	const qx = dx / rx, qy = dy / ry, qz = dz / rz;
 	const a = qx * qx + qy * qy + qz * qz;
 	const b = px * qx + py * qy + pz * qz;
-	const c = px * px + py * py + pz * pz - 1;
-	const disc = b * b - a * c;
+	const k = px * px + py * py + pz * pz - 1;
+	const disc = b * b - a * k;
 	if (disc < 0) return Infinity;
 	const t = (-b - Math.sqrt(disc)) / a;
 	return t > 0 ? t : Infinity;
@@ -78,7 +87,8 @@ export function hitEllipsoid({ c: [cx, cy, cz], r: [rx, ry, rz] }: Ellipsoid, ox
  * Where a point lies on an ellipsoid, as a point of the unit sphere (for regions such as a
  * belly or an eye), and the surface normal there.
  */
-export function onEllipsoid({ c: [cx, cy, cz], r: [rx, ry, rz] }: Ellipsoid, x: number, y: number, z: number, out: { ux: number; uy: number; uz: number; nx: number; ny: number; nz: number }) {
+export function onEllipsoid({ c, r }: Ellipsoid, x: number, y: number, z: number, out: { ux: number; uy: number; uz: number; nx: number; ny: number; nz: number }) {
+	const cx = c[0], cy = c[1], cz = c[2], rx = r[0], ry = r[1], rz = r[2];
 	out.ux = (x - cx) / rx;
 	out.uy = (y - cy) / ry;
 	out.uz = (z - cz) / rz;

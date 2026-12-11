@@ -6,7 +6,7 @@
  * foot to foot, turns slowly, looks around, blinks, and now and then flaps its flippers.
  * A few snowflakes fall around it. Model space: y up, the front faces -z (the camera).
  */
-import { fromJoint, hitEllipsoid, localRay, onEllipsoid, rotation, toJoint, type Ellipsoid, type Joint } from "../geometry.ts";
+import { fromJoint, hitEllipsoid, localRay, missesSphere, onEllipsoid, rotation, toJoint, type Ellipsoid, type Joint } from "../geometry.ts";
 import { INK, type Character, type Pose } from "../types.ts";
 
 export const BACK_RAMP = ".,-~:;=!*#$@";
@@ -41,6 +41,9 @@ const SHOULDER_L = [-0.5, 0.22, 0.02] as const;
 const SHOULDER_R = [0.5, 0.22, 0.02] as const;
 const FLIPPER_L: Ellipsoid = { c: [-0.1, -0.42, 0], r: [0.1, 0.5, 0.27] };
 const FLIPPER_R: Ellipsoid = { c: [0.1, -0.42, 0], r: [0.1, 0.5, 0.27] };
+// Spheres around each joint that hold its parts at any angle, to skip rays that miss them.
+const HEAD_REACH = 0.75;
+const FLIPPER_REACH = 0.95;
 
 export interface PenguinPose extends Pose {
 	head: Joint;
@@ -111,25 +114,26 @@ export const penguin: Character<PenguinPose> = {
 	trace(pose, ox, oy, oz, dx, dy, dz, hit) {
 		let best = Infinity;
 		let part: number = PART.none;
-		const test = (t: number, which: number) => {
-			if (t < best) {
-				best = t;
-				part = which;
-			}
-		};
+		let t: number;
 
-		test(hitEllipsoid(BODY, ox, oy, oz, dx, dy, dz), PART.body);
-		test(hitEllipsoid(TAIL, ox, oy, oz, dx, dy, dz), PART.tail);
-		test(hitEllipsoid(FOOT_L, ox, oy - pose.liftL, oz, dx, dy, dz), PART.footL);
-		test(hitEllipsoid(FOOT_R, ox, oy - pose.liftR, oz, dx, dy, dz), PART.footR);
+		if ((t = hitEllipsoid(BODY, ox, oy, oz, dx, dy, dz)) < best) (best = t), (part = PART.body);
+		if ((t = hitEllipsoid(TAIL, ox, oy, oz, dx, dy, dz)) < best) (best = t), (part = PART.tail);
+		if ((t = hitEllipsoid(FOOT_L, ox, oy - pose.liftL, oz, dx, dy, dz)) < best) (best = t), (part = PART.footL);
+		if ((t = hitEllipsoid(FOOT_R, ox, oy - pose.liftR, oz, dx, dy, dz)) < best) (best = t), (part = PART.footR);
 		const { head, flipperL, flipperR } = pose;
-		toJoint(head, ox, oy, oz, dx, dy, dz, ray);
-		test(hitEllipsoid(HEAD, ray.ox, ray.oy, ray.oz, ray.dx, ray.dy, ray.dz), PART.head);
-		test(hitEllipsoid(BEAK, ray.ox, ray.oy, ray.oz, ray.dx, ray.dy, ray.dz), PART.beak);
-		toJoint(flipperL, ox, oy, oz, dx, dy, dz, ray);
-		test(hitEllipsoid(FLIPPER_L, ray.ox, ray.oy, ray.oz, ray.dx, ray.dy, ray.dz), PART.flipperL);
-		toJoint(flipperR, ox, oy, oz, dx, dy, dz, ray);
-		test(hitEllipsoid(FLIPPER_R, ray.ox, ray.oy, ray.oz, ray.dx, ray.dy, ray.dz), PART.flipperR);
+		if (!missesSphere(NECK, HEAD_REACH, ox, oy, oz, dx, dy, dz)) {
+			toJoint(head, ox, oy, oz, dx, dy, dz, ray);
+			if ((t = hitEllipsoid(HEAD, ray.ox, ray.oy, ray.oz, ray.dx, ray.dy, ray.dz)) < best) (best = t), (part = PART.head);
+			if ((t = hitEllipsoid(BEAK, ray.ox, ray.oy, ray.oz, ray.dx, ray.dy, ray.dz)) < best) (best = t), (part = PART.beak);
+		}
+		if (!missesSphere(SHOULDER_L, FLIPPER_REACH, ox, oy, oz, dx, dy, dz)) {
+			toJoint(flipperL, ox, oy, oz, dx, dy, dz, ray);
+			if ((t = hitEllipsoid(FLIPPER_L, ray.ox, ray.oy, ray.oz, ray.dx, ray.dy, ray.dz)) < best) (best = t), (part = PART.flipperL);
+		}
+		if (!missesSphere(SHOULDER_R, FLIPPER_REACH, ox, oy, oz, dx, dy, dz)) {
+			toJoint(flipperR, ox, oy, oz, dx, dy, dz, ray);
+			if ((t = hitEllipsoid(FLIPPER_R, ray.ox, ray.oy, ray.oz, ray.dx, ray.dy, ray.dz)) < best) (best = t), (part = PART.flipperR);
+		}
 		if (part === PART.none) return false;
 
 		hit.t = best;

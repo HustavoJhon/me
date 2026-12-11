@@ -53,7 +53,8 @@ export function renderMascot(buf: FrameBuffer, character: AnyCharacter, t: numbe
 	shade.fill(0);
 	depth.fill(Infinity);
 
-	const { camera: C, materials, light: [lx, ly, lz] } = character;
+	const { camera: C, materials, light } = character;
+	const lx = light[0], ly = light[1], lz = light[2];
 	const { ambient, diffuse: kd, specular: ks, shininess, fog: fogAmount } = { ...DEFAULT_LIGHTING, ...character.lighting };
 	const pose = character.pose(t);
 

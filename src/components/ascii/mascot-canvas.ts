@@ -37,6 +37,13 @@ function mount(root: HTMLElement) {
 	const { cols, rows } = gridFor(character, lightDevice ? lighterDensity(density) : density);
 	const fps = lightDevice ? 20 : 30;
 	const buf = createBuffer(cols, rows);
+	// Cells grouped by colour bucket (role × light level), rebuilt in one pass per frame.
+	const BUCKETS = DRAW_ORDER.length * SHADE_LEVELS;
+	const bucketOf = new Int8Array(8).fill(-1);
+	DRAW_ORDER.forEach((kind, order) => (bucketOf[kind] = order));
+	const starts = new Uint16Array(BUCKETS + 1);
+	const order = new Uint16Array(cols * rows);
+	const bucket = new Int16Array(cols * rows);
 
 	let palette: Record<number, string[]> = {};
 	const readPalette = () => {
@@ -75,14 +82,22 @@ function mount(root: HTMLElement) {
 		renderMascot(buf, character, time, { cellAspect: CELL_ASPECT });
 		ctx.clearRect(0, 0, canvas.width, canvas.height);
 		const { chars, kinds, shade } = buf;
-		// Group by colour: one fillStyle change per bucket, not per cell.
-		for (const kind of DRAW_ORDER) {
-			for (let level = 0; level < SHADE_LEVELS; level++) {
-				ctx.fillStyle = palette[kind][level];
-				for (let k = 0; k < chars.length; k++) {
-					if (kinds[k] !== kind || chars[k] === " " || shadeLevel(shade[k]) !== level) continue;
-					ctx.fillText(chars[k], (k % cols) * cellW + cellW / 2, Math.floor(k / cols) * cellH + cellH / 2);
-				}
+		// Group by colour: one fillStyle change per bucket, not per cell (a counting sort).
+		starts.fill(0);
+		for (let k = 0; k < chars.length; k++) {
+			const b = chars[k] === " " || bucketOf[kinds[k]] < 0 ? -1 : bucketOf[kinds[k]] * SHADE_LEVELS + shadeLevel(shade[k]);
+			bucket[k] = b;
+			if (b >= 0) starts[b + 1]++;
+		}
+		for (let b = 0; b < BUCKETS; b++) starts[b + 1] += starts[b];
+		const next = starts.slice(0, BUCKETS);
+		for (let k = 0; k < chars.length; k++) if (bucket[k] >= 0) order[next[bucket[k]]++] = k;
+		for (let b = 0; b < BUCKETS; b++) {
+			if (starts[b] === starts[b + 1]) continue;
+			ctx.fillStyle = palette[DRAW_ORDER[Math.floor(b / SHADE_LEVELS)]][b % SHADE_LEVELS];
+			for (let n = starts[b]; n < starts[b + 1]; n++) {
+				const k = order[n];
+				ctx.fillText(chars[k], (k % cols) * cellW + cellW / 2, Math.floor(k / cols) * cellH + cellH / 2);
 			}
 		}
 	};
