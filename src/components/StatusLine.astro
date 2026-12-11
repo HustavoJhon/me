@@ -1,0 +1,96 @@
+---
+/**
+ * Site footer as an editor status line:
+ *   NORMAL  ~/proyectos              Ctrl+K comandos · rss · utf-8 · 12:34 · © Gustavo Jhon
+ * The mode, encoding and clock are decoration; links are real.
+ */
+import { basics } from "@cv";
+
+interface Props {
+	width?: "wide" | "narrow";
+}
+
+const { width = "wide" } = Astro.props;
+const { name, profiles } = basics;
+const profileUrl = profiles.find(({ network }) => network === "X")?.url ?? basics.url;
+const path = Astro.url.pathname === "/" ? "~" : `~${Astro.url.pathname.replace(/\/$/, "")}`;
+const year = new Date().getFullYear();
+---
+
+<footer class:list={["status no-print", width === "wide" ? "max-w-6xl" : "max-w-4xl"]}>
+	<div class="status__bar">
+		<span class="status__mode" aria-hidden="true">NORMAL</span>
+		<span class="status__path" aria-hidden="true">{path}</span>
+		<span class="status__spacer" aria-hidden="true"></span>
+		<span class="status__item status__hint max-sm:hidden"><kbd data-mod-key>Ctrl</kbd>+<kbd>K</kbd> comandos</span>
+		<a class="status__item status__link" href="/rss.xml">rss</a>
+		<span class="status__item max-md:hidden" aria-hidden="true">utf-8</span>
+		<span class="status__item max-sm:hidden" aria-hidden="true" data-clock>--:--</span>
+		<a class="status__item status__link" href={profileUrl} target="_blank" rel="noopener noreferrer">
+			© {year} {name}<span class="sr-only"> (X, se abre en una pestaña nueva)</span>
+		</a>
+	</div>
+</footer>
+
+<script>
+	// A live clock in the status line; updates once a minute, only while the tab is visible.
+	const clock = document.querySelector<HTMLElement>("[data-clock]");
+	if (clock) {
+		const format = new Intl.DateTimeFormat("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
+		let timer: number | undefined;
+		const tick = () => {
+			clock.textContent = format.format(new Date());
+			timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000));
+		};
+		const sync = () => {
+			window.clearTimeout(timer);
+			if (!document.hidden) tick();
+		};
+		document.addEventListener("visibilitychange", sync);
+		sync();
+	}
+</script>
+
+<style>
+	@reference "../styles/global.css";
+
+	.status {
+		@apply mx-auto w-full px-4 pt-6 pb-20 text-xs sm:px-6 sm:pb-6 lg:px-8;
+	}
+
+	.status__bar {
+		@apply flex min-h-8 min-w-0 items-stretch overflow-hidden bg-term-soft whitespace-nowrap;
+	}
+
+	.status__bar > * {
+		@apply inline-flex items-center;
+	}
+
+	.status__mode {
+		@apply bg-term-green px-2 font-bold text-skin-inverted;
+	}
+
+	.status__path {
+		@apply min-w-0 truncate bg-term-frame/40 px-2 text-skin-base;
+	}
+
+	.status__spacer {
+		@apply flex-1;
+	}
+
+	.status__item {
+		@apply px-2 text-skin-muted;
+	}
+
+	.status__item + .status__item {
+		@apply border-l border-term-frame/50;
+	}
+
+	.status__link {
+		@apply min-h-8 transition-colors hover:bg-skin-button-accent hover:text-skin-inverted;
+	}
+
+	.status__hint kbd {
+		@apply font-mono text-skin-base;
+	}
+</style>
