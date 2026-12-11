@@ -22,7 +22,7 @@ const year = new Date().getFullYear();
 		<span class="status__mode" aria-hidden="true">NORMAL</span>
 		<span class="status__path" aria-hidden="true">{path}</span>
 		<span class="status__spacer" aria-hidden="true"></span>
-		<span class="status__item status__hint max-sm:hidden"><kbd data-mod-key>Ctrl</kbd>+<kbd>K</kbd> comandos</span>
+		<span class="status__item status__hint max-sm:hidden"><kbd data-mod-key>Ctrl</kbd>+<kbd>K</kbd>&nbsp;comandos</span>
 		<a class="status__item status__link" href="/rss.xml">rss</a>
 		<span class="status__item max-md:hidden" aria-hidden="true">utf-8</span>
 		<span class="status__item max-sm:hidden" aria-hidden="true" data-clock>--:--</span>
@@ -40,14 +40,12 @@ const year = new Date().getFullYear();
 		let timer: number | undefined;
 		const tick = () => {
 			clock.textContent = format.format(new Date());
-			timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000));
-		};
-		const sync = () => {
 			window.clearTimeout(timer);
-			if (!document.hidden) tick();
+			if (!document.hidden) timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000));
 		};
+		const sync = () => (document.hidden ? window.clearTimeout(timer) : tick());
 		document.addEventListener("visibilitychange", sync);
-		sync();
+		tick();
 	}
 </script>
 
