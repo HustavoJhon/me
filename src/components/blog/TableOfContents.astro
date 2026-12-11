@@ -1,5 +1,10 @@
 ---
+/**
+ * Contents of a post as a framed panel; the section being read is marked by the post
+ * page script (aria-current on the link).
+ */
 import type { MarkdownHeading } from "astro";
+import AsciiFrame from "@/components/ascii/AsciiFrame.astro";
 
 interface Props {
 	headings: MarkdownHeading[];
@@ -10,29 +15,46 @@ interface Props {
 const { headings, id } = Astro.props;
 ---
 
-<nav aria-labelledby={id} class="toc">
-	<p id={id} class="mb-3 font-mono text-xs font-semibold tracking-wide text-skin-muted uppercase">En este artículo</p>
-	<ol class="flex flex-col gap-1 border-l border-skin-muted text-sm">
+<AsciiFrame as="nav" variant="rounded" padding="sm" class="toc" aria-labelledby={id}>
+	<span slot="title" id={id}>índice</span>
+	<ol class="flex flex-col text-sm">
 		{
 			headings.map(({ depth, slug, text }) => (
 				<li>
-					<a href={`#${slug}`} data-toc-link={slug} class:list={["toc-link", { "pl-7": depth === 3, "pl-4": depth === 2 }]}>
+					<a href={`#${slug}`} data-toc-link={slug} class:list={["toc-link", { "toc-link--sub": depth === 3 }]}>
 						{text}
 					</a>
 				</li>
 			))
 		}
 	</ol>
-</nav>
+</AsciiFrame>
 
 <style>
 	@reference "../../styles/global.css";
 
 	.toc-link {
-		@apply -ml-px block border-l-2 border-transparent py-1 pr-2 text-skin-muted transition-colors hover:text-skin-hue focus-visible:outline-2 focus-visible:outline-skin-hue;
+		@apply relative block py-1 pl-[2ch] text-skin-muted transition-colors hover:text-skin-hue;
 	}
 
+	.toc-link--sub {
+		@apply pl-[4ch];
+	}
+
+	.toc-link--sub::before {
+		content: "└";
+		content: "└" / "";
+		@apply absolute left-[2ch] text-term-frame;
+	}
+
+	/* The section being read: an arrow in the gutter and the accent colour. */
 	.toc-link[aria-current] {
-		@apply border-skin-hue font-medium text-skin-base;
+		@apply font-bold text-skin-hue;
+	}
+
+	.toc-link[aria-current]::after {
+		content: "▸";
+		content: "▸" / "";
+		@apply absolute top-1 left-0;
 	}
 </style>
