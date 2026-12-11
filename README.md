@@ -83,6 +83,16 @@ Each published post gets its page with reading time and a table of contents (fro
 
 Set `basics.theme` in `cv.json` to one of the themes in `public/themes/themes.css` (red, blue, green, cyber, gruvbox or default), each with a dark variant, or add your own. Tailwind exposes them as `skin-*` utilities, mapped in `src/styles/global.css`.
 
+### ASCII interface
+
+The site is drawn as a terminal: one monospaced grid, frames made of characters, prompts and an editor-style status line.
+
+- **Font.** JetBrains Mono (OFL), self-hosted in `public/fonts/` as a variable subset with box-drawing and block glyphs, so every frame character comes from the same font. Ligatures are off: they would merge characters of the ASCII art.
+- **Tokens.** `src/styles/global.css` defines the terminal colours (`term-*` utilities: yellow, orange, green, aqua, blue, red, purple, frame, soft) for light and dark. Text colours reach WCAG AA on the fill and on panels; frames are decorative (3:1).
+- **Frames.** `src/components/ascii/AsciiFrame.astro` draws a box with variants `single`, `double`, `heavy`, `rounded`, `ascii` and `dashed`, a title and labels set into the border, and `FrameDivider.astro` for `├──┤` rows; `AsciiRule.astro` draws horizontal rules. Corners are glyphs and straight runs are strings of glyphs cut by `overflow: hidden` (`src/styles/ascii.css`), so frames fit any width without stretching characters or scrolling sideways. The glyph sets live in `src/lib/ascii/frames.ts`; a test keeps the stylesheet in sync. Conventions: double for windows (home), single/dashed for cards, rounded for panels, heavy for code blocks.
+- **Code blocks.** A Shiki transformer (`src/lib/ascii/code-frame.ts`) frames every Markdown code block with its language; post pages add a copy button.
+- **Pac-Man logo.** `src/lib/pacman/render.ts` ray-casts a sphere with a moving wedge-shaped mouth into character cells (lighting and depth pick the character), with pellets eaten on each bite and a particle trail. It is a pure function of time: the build renders the static frame shown without JavaScript, canvas or under reduced motion, and `src/components/PacmanLogo.astro` animates it on a canvas only while it is visible (30 fps; 20 fps and fewer cells on small or slow devices), with a pause button.
+
 ## Commands
 
 |     | Command                 | Action                                                          |
