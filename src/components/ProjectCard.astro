@@ -36,13 +36,15 @@ interface Props {
 	headingLevel?: 2 | 3;
 	/** Show the highlights list (off on the home page to keep it short). */
 	showHighlights?: boolean;
+	/** Prefix for element ids, when the same project appears twice on a page. */
+	idPrefix?: string;
 }
 
-const { project, number, variant = "full", headingLevel = 3, showHighlights = true } = Astro.props;
+const { project, number, variant = "full", headingLevel = 3, showHighlights = true, idPrefix = "" } = Astro.props;
 const { id, name, description, highlights, category, tech, repo, demo, image, status, mascot } = project;
 const stack = tech.map((techId) => TECH[techId]);
 const repoPath = new URL(repo).pathname.slice(1);
-const titleId = `project-${id}`;
+const titleId = `${idPrefix}project-${id}`;
 ---
 
 <AsciiFrame
