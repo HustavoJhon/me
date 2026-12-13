@@ -56,8 +56,9 @@ const year = new Date().getFullYear();
 		@apply mx-auto w-full px-4 pt-6 pb-20 text-xs sm:px-6 sm:pb-6 lg:px-8;
 	}
 
+	/* Relative, so screen reader text (absolute) is clipped with the bar and cannot widen the page. */
 	.status__bar {
-		@apply flex min-h-8 min-w-0 items-stretch overflow-hidden bg-term-soft whitespace-nowrap;
+		@apply relative flex min-h-8 min-w-0 items-stretch overflow-hidden bg-term-soft whitespace-nowrap;
 	}
 
 	.status__bar > * {
