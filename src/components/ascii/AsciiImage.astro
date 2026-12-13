@@ -1,0 +1,79 @@
+---
+/**
+ * A real photo or screenshot that first appears as ASCII characters and dissolves into the
+ * image (ascii-image.ts). The <img> is a normal image: it keeps its alt text, size and lazy
+ * loading, and it is all there is without JavaScript, without canvas or under reduced motion.
+ * The canvas on top is decoration (aria-hidden) and starts hidden.
+ *
+ *   <AsciiImage src="/projects/sentri.webp" alt="…" width={960} height={590} />
+ *
+ * Use it for real images only; places without one keep their ASCII placeholder.
+ */
+interface Props {
+	src: string;
+	alt: string;
+	width: number;
+	height: number;
+	loading?: "lazy" | "eager";
+	fetchpriority?: "high" | "low" | "auto";
+	/** Classes of the wrapper, which takes the image's place in the layout. */
+	class?: string;
+	/** Classes of the <img> itself (object-fit, borders...). */
+	imgClass?: string;
+}
+
+const { src, alt, width, height, loading = "lazy", fetchpriority, class: className, imgClass } = Astro.props;
+---
+
+<div class:list={["ascii-image", className]} data-ascii-image>
+	<img src={src} alt={alt} width={width} height={height} loading={loading} decoding="async" fetchpriority={fetchpriority} class={imgClass} />
+	<canvas class="ascii-image__canvas" aria-hidden="true" hidden></canvas>
+</div>
+
+<script>
+	import "./ascii-image";
+</script>
+
+<style>
+	.ascii-image {
+		position: relative;
+		display: block;
+		/* Background of the character layer: the page by default, RGB triplet. */
+		--ascii-bg: var(--color-fill);
+	}
+
+	/* Block, so no baseline gap below the image and the canvas covers it exactly. */
+	.ascii-image img {
+		display: block;
+	}
+
+	.ascii-image__canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+
+	/*
+	 * With motion allowed, the photo waits for the characters: hidden until the script takes the
+	 * image ("armed"), then shown under the canvas. If the script never runs, it appears anyway
+	 * after a moment. No JavaScript (no .js class) or reduced motion: always visible.
+	 */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.js) .ascii-image:not([data-ascii]) img {
+			opacity: 0;
+			animation: ascii-failsafe 0s 4s forwards;
+		}
+
+		.ascii-image[data-ascii="armed"] img {
+			opacity: 0;
+		}
+	}
+
+	@keyframes ascii-failsafe {
+		to {
+			opacity: 1;
+		}
+	}
+</style>
