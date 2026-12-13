@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TECH, findTech } from "./index.ts";
+import { TECH, TECH_CATEGORIES, findTech, findTechId, isTechId } from "./index.ts";
 import { brandColors, contrastRatio } from "./contrast.ts";
 
 test("every technology has a drawable logo and a brand colour", () => {
@@ -42,4 +42,22 @@ test("brandColors drops colours that vanish on a background", () => {
 	assert.deepEqual(brandColors("000000"), { light: "#000000", dark: undefined });
 	// Very light logos (Better Auth) are the opposite.
 	assert.deepEqual(brandColors("FFFFFF"), { light: undefined, dark: "#FFFFFF" });
+});
+
+test("every technology belongs to a map region and has a short summary", () => {
+	const regions = new Set(TECH_CATEGORIES.map(({ id }) => id));
+	assert.equal(regions.size, TECH_CATEGORIES.length);
+	for (const [id, { category, summary }] of Object.entries(TECH)) {
+		assert.ok(regions.has(category), `${id}: unknown region ${category}`);
+		assert.ok(summary.length > 10 && summary.length <= 90, `${id}: summary length`);
+	}
+});
+
+test("findTechId resolves stable ids and rejects unknown names", () => {
+	assert.equal(findTechId("Shell"), "bash");
+	assert.equal(findTechId("Drizzle"), "drizzle");
+	assert.equal(findTechId("cobol"), undefined);
+	assert.ok(isTechId("rust"));
+	assert.ok(!isTechId("toString"));
+	assert.ok(!isTechId(undefined));
 });
