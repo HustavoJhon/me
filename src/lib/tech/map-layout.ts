@@ -4,7 +4,7 @@
  * map), with no runtime imports, so it is shared by the build and the browser.
  *
  * Layout: technologies form a ring around the vertical axis, one arc per region, in four
- * staggered rows; projects float inside the ring, near the technologies they use.
+ * staggered rows; projects on an inner ring, each facing the technologies it uses.
  */
 
 export interface Vec3 {
@@ -44,8 +44,8 @@ export function noise(key: string): number {
 
 /**
  * Technologies in the given order (grouped by region, `regionOrder` first), each arc as wide as
- * its region is large, with a gap between regions. Projects at the circular mean of their
- * technologies: closer to the centre when their stack spans the whole ring.
+ * its region is large, with a gap between regions. Projects evenly spaced on an inner ring,
+ * ordered by the mean direction of their technologies.
  */
 export function layoutMap(techs: readonly LayoutTech[], projects: readonly LayoutProject[], regionOrder: readonly string[]): MapLayout {
 	const rank = (region: string) => {
@@ -75,22 +75,32 @@ export function layoutMap(techs: readonly LayoutTech[], projects: readonly Layou
 		regionCentres[region] = point(((start + start + members.length - 1) / 2) * step, -1.02, 1.04);
 	}
 
-	projects.forEach(({ id, techs: stack }, i) => {
+	// Projects: an inner ring, in the order of the direction their stack points to, evenly
+	// spaced so their names never pile up in the middle; three staggered rows.
+	const headings = projects.map(({ id, techs: stack }) => {
 		let sx = 0;
 		let sz = 0;
-		let n = 0;
 		for (const techId of stack) {
 			const azimuth = azimuths.get(techId);
 			if (azimuth === undefined) continue;
 			sx += Math.sin(azimuth);
 			sz += Math.cos(azimuth);
-			n++;
 		}
-		const pull = n > 0 ? Math.hypot(sx, sz) / n : 0;
-		const azimuth = n > 0 && pull > 1e-6 ? Math.atan2(sx, sz) : noise(id) * TAU;
-		// Spread vertically by order so projects with similar stacks do not overlap.
-		const y = (projects.length > 1 ? i / (projects.length - 1) - 0.5 : 0) * 0.9 + (noise(`${id}:y`) - 0.5) * 0.1;
-		nodes[id] = point(azimuth, y, 0.18 + 0.32 * pull);
+		const heading = Math.hypot(sx, sz) > 1e-6 ? Math.atan2(sx, sz) : noise(id) * TAU;
+		return { id, heading: (heading + TAU) % TAU };
+	});
+	const sorted = [...headings].sort((a, b) => a.heading - b.heading);
+	const spacing = TAU / Math.max(1, sorted.length);
+	// Turn the whole ring so that, on average, each project stays near its own heading.
+	let sin = 0;
+	let cos = 0;
+	sorted.forEach(({ heading }, i) => {
+		sin += Math.sin(heading - i * spacing);
+		cos += Math.cos(heading - i * spacing);
+	});
+	const offset = Math.atan2(sin, cos);
+	sorted.forEach(({ id }, i) => {
+		nodes[id] = point(offset + i * spacing, [-0.36, 0.04, 0.42][i % 3] + (noise(`${id}:y`) - 0.5) * 0.08, 0.5);
 	});
 
 	return { nodes, regions: regionCentres };

@@ -30,7 +30,7 @@ test("technologies sit on the ring, projects inside it", () => {
 		assert.ok(r > 0.9 && r < 1.1, `${id} radius ${r}`);
 		assert.ok(Math.abs(layout.nodes[id].y) < 0.8, `${id} height`);
 	}
-	for (const { id } of projects) assert.ok(length(layout.nodes[id]) <= 0.5, `${id} inside`);
+	for (const { id } of projects) assert.ok(length(layout.nodes[id]) <= 0.6, `${id} inside`);
 });
 
 test("a project leans toward the technologies it uses", () => {
