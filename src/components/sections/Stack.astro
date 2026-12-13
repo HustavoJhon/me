@@ -1,0 +1,433 @@
+---
+/**
+ * Stack: the technologies I use, connected to the public projects that use them.
+ *
+ *   [04] STACK ────────────────────────────────────────── ~/stack
+ *   [ mapa 3d ] [ lista ]                    [ || pausa ] [ limpiar ]
+ *   ┌─[ ~/stack/map.3d ]──────────────────── 39 tecnologías ─┐
+ *   │   technologies on a ring, projects inside, connected    │
+ *   └─────────────────────────────────────────────────────────┘
+ *   ┌─[ selección ]───────────────────────────────────────────┐
+ *   │ Rust — … · related projects                             │
+ *   └─────────────────────────────────────────────────────────┘
+ *   cards of the matching projects
+ *
+ * Built from src/data/stack.ts (verified project stacks; CV skills only add list entries).
+ * Without JavaScript the list view is all there is: every technology with its projects in
+ * text. stack-map.ts adds the 3D map, selection and filtering.
+ */
+import Section from "../Section.astro";
+import AsciiFrame from "@/components/ascii/AsciiFrame.astro";
+import Mascot from "@/components/ascii/Mascot.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+import TechIcon from "@/components/TechIcon.astro";
+import { TECH } from "@/lib/tech";
+import { STACK_PROJECTS, buildStackData } from "@/data/stack";
+import { skills } from "@cv";
+
+interface Props {
+	className?: string;
+	/** Number shown in the section header. */
+	index?: string;
+}
+
+const data = buildStackData(skills);
+const mapTechs = data.techs.filter(({ projects }) => projects.length > 0);
+const projectName = new Map(data.projects.map(({ id, name }) => [id, name]));
+const regionLabel = new Map(data.regions.map(({ id, label }) => [id, label]));
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const describe = ({ region, summary, projects }: (typeof data.techs)[number]) =>
+	`${regionLabel.get(region)}. ${summary} ${projects.length > 0 ? count(projects.length, "proyecto público", "proyectos públicos") : "Sin proyectos públicos"}.`;
+// Escape "<" so the JSON can never close the script element early.
+const json = JSON.stringify(data).replace(/</g, "\\u003c");
+---
+
+<Section index={Astro.props.index} className={Astro.props.className} title="Stack" path="~/stack">
+	<p class="prompt" aria-hidden="true">stack --map --projects</p>
+	<p class="-mt-4 max-w-3xl text-sm text-skin-base">
+		Las tecnologías con las que trabajo, conectadas con los proyectos públicos donde las uso. Elige una para ver en qué proyectos está, o varias para encontrar los que las combinan.
+	</p>
+
+	<div class="stack" data-stack>
+		<script type="application/json" data-stack-data set:html={json} />
+
+		<!-- Shown by the script: the controls do nothing without it. -->
+		<div class="stack__toolbar" data-stack-toolbar hidden>
+			<div class="flex flex-wrap gap-x-1" role="group" aria-label="Vista del stack">
+				<button type="button" class="term-btn stack__toggle" data-stack-view="map" aria-pressed="true">mapa 3d</button>
+				<button type="button" class="term-btn stack__toggle" data-stack-view="list" aria-pressed="false">lista</button>
+			</div>
+			<div class="flex flex-wrap gap-x-1">
+				<button type="button" class="term-btn text-skin-muted" data-stack-motion>
+					<span data-stack-motion-text>|| pausa</span><span class="sr-only"> (movimiento del mapa)</span>
+				</button>
+				<button type="button" class="term-btn text-skin-muted" data-stack-clear disabled>
+					limpiar<span class="stack__kbd" aria-hidden="true">esc</span><span class="sr-only"> la selección</span>
+				</button>
+			</div>
+		</div>
+
+		<AsciiFrame padding="none" class="stack__map" data-stack-map hidden>
+			<span slot="title" class="stack__frame-title">~/stack/map.3d</span>
+			<span slot="meta" class="stack__frame-meta max-sm:hidden" aria-hidden="true">{count(mapTechs.length, "nodo", "nodos")} · {count(data.projects.length, "proyecto", "proyectos")}</span>
+			<div class="stack__scene" data-stack-scene>
+				<canvas class="stack__canvas" data-stack-canvas aria-hidden="true"></canvas>
+				<ul class="stack__nodes" aria-label="Mapa de tecnologías: usa las flechas para recorrerlo" data-stack-nodes>
+					{
+						mapTechs.map((tech, i) => (
+							<li class="stack__node" data-node={tech.id} data-region={tech.region}>
+								<button type="button" class="map-node" data-tech={tech.id} aria-pressed="false" aria-describedby={`stack-desc-${tech.id}`} tabindex={i === 0 ? 0 : -1}>
+									<span class="map-node__mark" aria-hidden="true" />
+									<TechIcon icon={TECH[tech.id].icon} class="map-node__icon" />
+									<span class="map-node__label">{tech.label}</span>
+								</button>
+							</li>
+						))
+					}
+				</ul>
+				<p class="stack__tip" data-stack-tip aria-hidden="true" hidden></p>
+			</div>
+			<span slot="status" class="stack__hint" aria-hidden="true">
+				<span class="max-sm:hidden">← → recorrer · enter elegir · esc limpiar · arrastra para girar</span>
+				<span class="sm:hidden">toca un nodo · desliza para girar</span>
+			</span>
+		</AsciiFrame>
+
+		<div class="stack__list" data-stack-list>
+			{
+				data.regions.map(({ id: region, label }) => {
+					const techs = data.techs.filter((tech) => tech.region === region);
+					return (
+						<section class="stack-list__region" data-region={region} aria-labelledby={`stack-region-${region}`}>
+							<h3 id={`stack-region-${region}`} class="stack-list__title">
+								<span aria-hidden="true">// </span>
+								{label}
+								<span class="stack-list__count" aria-hidden="true">
+									{techs.length}
+								</span>
+							</h3>
+							<ul class="stack-list__items">
+								{techs.map((tech) => (
+									<li class="stack-list__item">
+										{/* Enabled by the script; without it the list is plain text. */}
+										<button type="button" class="list-tech tech-brand" data-tech={tech.id} aria-pressed="false" aria-describedby={`stack-desc-${tech.id}`} disabled>
+											<span class="map-node__mark" aria-hidden="true" />
+											<TechIcon icon={TECH[tech.id].icon} class="size-4" />
+											<span>{tech.label}</span>
+										</button>
+										<span class="stack-list__projects">
+											{tech.projects.length > 0 ? tech.projects.map((id) => projectName.get(id)).join(" · ") : "sin proyecto público"}
+										</span>
+									</li>
+								))}
+							</ul>
+						</section>
+					);
+				})
+			}
+		</div>
+
+		<div hidden>
+			{
+				data.techs.map((tech) => (
+					<span id={`stack-desc-${tech.id}`}>{describe(tech)}</span>
+				))
+			}
+		</div>
+
+		<AsciiFrame padding="sm" tone="accent" class="stack__panel" data-stack-panel hidden>
+			<span slot="title" class="stack__frame-title">selección</span>
+			<span slot="meta" class="stack__frame-meta" data-stack-panel-meta aria-hidden="true">ninguna</span>
+			<div class="stack-panel" data-stack-panel-body>
+				<p class="text-sm text-skin-muted">
+					Ninguna tecnología seleccionada. Elige un nodo del mapa o de la lista; combina varias para ver los proyectos que las usan todas.
+				</p>
+			</div>
+			<div class="stack-panel__empty" data-stack-empty hidden>
+				<Mascot mascot="penguin" defaults={{ size: "small", density: "low" }} compact label="Pingüino ASCII: no hay proyectos para esta selección" />
+				<p class="text-sm text-skin-base" data-stack-empty-text></p>
+			</div>
+		</AsciiFrame>
+
+		<p class="sr-only" role="status" aria-live="polite" data-stack-status></p>
+
+		<div class="stack__results" data-stack-results hidden>
+			{
+				STACK_PROJECTS.map((project, i) => (
+					<div class="min-w-0" data-stack-project={project.id} hidden>
+						<ProjectCard project={project} number={i + 1} idPrefix="stack-" showHighlights={false} />
+					</div>
+				))
+			}
+		</div>
+	</div>
+</Section>
+
+<script>
+	import "./stack-map";
+</script>
+
+<style>
+	@reference "../../styles/global.css";
+
+	/* Region colours: text-safe terminal tokens; never the only cue (labels name the region). */
+	.stack [data-region="languages"] {
+		--region: var(--term-pink);
+	}
+	.stack [data-region="frontend"] {
+		--region: var(--term-aqua);
+	}
+	.stack [data-region="backend"] {
+		--region: var(--term-blue);
+	}
+	.stack [data-region="data"] {
+		--region: var(--term-green);
+	}
+	.stack [data-region="devops"] {
+		--region: var(--term-orange);
+	}
+	.stack [data-region="systems"] {
+		--region: var(--term-red);
+	}
+
+	.stack {
+		@apply flex min-w-0 flex-col gap-4;
+	}
+
+	.stack__toolbar {
+		@apply flex flex-wrap items-center justify-between gap-x-4;
+	}
+
+	/* The frames are child components: their classes are matched globally. */
+	.stack__toolbar[hidden],
+	.stack :global(.stack__map[hidden]),
+	.stack :global(.stack__panel[hidden]),
+	.stack__list[hidden],
+	.stack__results[hidden] {
+		display: none;
+	}
+
+	.stack__toggle[aria-pressed="true"] {
+		@apply bg-skin-button-accent font-bold text-skin-inverted;
+	}
+
+	.stack__toggle[aria-pressed="true"]::before,
+	.stack__toggle[aria-pressed="true"]::after {
+		color: inherit;
+	}
+
+	[data-stack-clear]:disabled {
+		@apply cursor-default opacity-60;
+	}
+
+	[data-stack-clear]:disabled:hover {
+		@apply bg-transparent text-skin-muted;
+	}
+
+	.stack__kbd {
+		@apply ml-[1ch] text-xs text-term-frame;
+	}
+
+	.stack__frame-title {
+		@apply text-term-pink;
+	}
+
+	.stack__frame-meta,
+	.stack__hint {
+		@apply truncate text-xs text-skin-muted;
+	}
+
+	/* The scene: canvas behind, node buttons on top, both the same size. */
+	.stack__scene {
+		position: relative;
+		height: clamp(22rem, 52vw, 34rem);
+		overflow: hidden;
+		touch-action: pan-y;
+		cursor: grab;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	.stack__scene.is-dragging {
+		cursor: grabbing;
+	}
+
+	.stack__canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.stack__nodes {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		padding: 0;
+	}
+
+	.stack__node {
+		position: absolute;
+		top: 0;
+		left: 0;
+		will-change: transform, opacity;
+	}
+
+	.map-node {
+		@apply flex min-h-8 items-center gap-1.5 border border-term-frame/60 bg-skin-fill px-2 text-xs whitespace-nowrap text-skin-base transition-colors;
+		border-left: 2px solid rgb(var(--region));
+	}
+
+	.map-node:hover,
+	.map-node:focus-visible {
+		@apply border-skin-hue text-skin-hue;
+	}
+
+	.map-node :global(.map-node__icon) {
+		@apply size-3.5;
+	}
+
+	/* Selected: reverse video and a check mark, not colour alone. */
+	.map-node[aria-pressed="true"],
+	.list-tech[aria-pressed="true"] {
+		@apply border-skin-hue bg-skin-button-accent font-bold text-skin-inverted;
+	}
+
+	.map-node__mark {
+		display: none;
+	}
+
+	.map-node[aria-pressed="true"] .map-node__mark,
+	.list-tech[aria-pressed="true"] .map-node__mark {
+		display: inline;
+	}
+
+	.map-node[aria-pressed="true"] .map-node__mark::before,
+	.list-tech[aria-pressed="true"] .map-node__mark::before {
+		content: "✓";
+	}
+
+	/* Can still be combined with the selection: a dashed outline. */
+	.map-node.is-related,
+	.list-tech.is-related {
+		@apply border-dashed border-skin-hue;
+	}
+
+	/* Narrow scenes: icon-only nodes with a 32px target; the name stays for screen readers and
+	   shows on the selected node and in the tooltip. */
+	.stack__scene.is-compact .map-node {
+		@apply min-h-8 min-w-8 justify-center px-1;
+	}
+
+	.stack__scene.is-compact .map-node:not([aria-pressed="true"]) .map-node__label {
+		@apply sr-only;
+	}
+
+	.stack__tip {
+		@apply pointer-events-none absolute top-0 left-0 z-[1000] max-w-64 border border-term-frame bg-term-soft px-2 py-1 text-xs text-skin-base;
+	}
+
+	.stack__tip :global(strong) {
+		@apply text-term-pink;
+	}
+
+	/* List view: regions in columns. */
+	.stack__list {
+		@apply grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3;
+	}
+
+	.stack-list__title {
+		@apply mb-2 flex items-baseline gap-[1ch] text-sm font-bold tracking-wide uppercase;
+		color: rgb(var(--region));
+	}
+
+	.stack-list__count {
+		@apply text-xs font-normal text-skin-muted;
+	}
+
+	.stack-list__items {
+		@apply flex flex-col gap-1.5;
+	}
+
+	.stack-list__item {
+		@apply flex flex-col gap-0.5;
+	}
+
+	.list-tech {
+		@apply flex w-fit min-h-8 items-center gap-1.5 border border-term-frame/50 bg-term-soft px-2 text-sm text-skin-base transition-colors;
+		border-left: 2px solid rgb(var(--region));
+	}
+
+	.list-tech:not(:disabled):hover,
+	.list-tech:focus-visible {
+		@apply border-skin-hue text-skin-hue;
+	}
+
+	.list-tech:disabled {
+		@apply cursor-default;
+	}
+
+	.stack-list__projects {
+		@apply pl-[1ch] text-xs text-skin-muted;
+	}
+
+	.stack-list__projects::before {
+		content: "└ ";
+		content: "└ " / "";
+		@apply text-term-frame;
+	}
+
+	/* Selection panel. */
+	.stack-panel {
+		@apply flex flex-col gap-3;
+	}
+
+	.stack-panel :global(.stack-panel__chips) {
+		@apply flex flex-wrap gap-x-1;
+	}
+
+	.stack-panel :global(.stack-panel__lead) {
+		@apply max-w-3xl text-sm text-skin-base;
+	}
+
+	.stack-panel :global(.stack-panel__lead strong) {
+		@apply text-term-pink;
+	}
+
+	.stack-panel :global(.stack-panel__meta) {
+		@apply text-xs text-term-aqua;
+	}
+
+	.stack-panel :global(.stack-panel__heading) {
+		@apply text-xs font-bold tracking-wide text-skin-muted uppercase;
+	}
+
+	.stack-panel :global(.stack-panel__projects) {
+		@apply flex flex-wrap gap-x-4 gap-y-1 text-sm;
+	}
+
+	.stack-panel :global(.stack-panel__projects a) {
+		@apply transition-colors hover:text-skin-hue;
+	}
+
+	.stack-panel :global(.stack-panel__number) {
+		@apply text-term-pink;
+	}
+
+	.stack-panel__empty {
+		@apply relative mt-2 flex flex-col items-center gap-2 pb-8 text-center sm:flex-row sm:items-center sm:pb-0 sm:text-left;
+	}
+
+	.stack-panel__empty[hidden] {
+		display: none;
+	}
+
+	.stack-panel__empty :global(.mascot) {
+		@apply w-40 shrink-0;
+	}
+
+	/* Same grid as the project listing: one, two, then three columns. */
+	.stack__results {
+		@apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3;
+	}
+</style>
