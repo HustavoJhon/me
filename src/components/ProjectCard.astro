@@ -12,13 +12,15 @@
  *   └─────────────────────────────────────┘
  *
  * Sized for a three-column grid: the screenshot is a short strip cropped from the top left,
- * the same height on every card, so rows line up.
+ * the same height on every card, so rows line up. Screenshots appear as ASCII first
+ * (AsciiImage), then dissolve into the real image.
  *
  * Only verified data from src/data/projects.ts: the status links to where the repository
  * states it, the demo appears only when there is one, the image is a real screenshot.
  * Without a screenshot, the strip shows the project's mascot if it has one, or a placeholder.
  */
 import AsciiFrame from "@/components/ascii/AsciiFrame.astro";
+import AsciiImage from "@/components/ascii/AsciiImage.astro";
 import Mascot from "@/components/ascii/Mascot.astro";
 import FrameDivider from "@/components/ascii/FrameDivider.astro";
 import TechIcon from "@/components/TechIcon.astro";
@@ -49,6 +51,7 @@ const titleId = `project-${id}`;
 	padding="sm"
 	class="project-card"
 	data-category={category}
+	data-ascii-replay={image ? "" : undefined}
 	aria-labelledby={titleId}
 >
 	<Fragment slot="title">
@@ -86,7 +89,7 @@ const titleId = `project-${id}`;
 			variant === "full" &&
 				(image ? (
 					<figure class="project-card__media">
-						<img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+						<AsciiImage src={image.src} alt={image.alt} width={image.width} height={image.height} class="size-full" />
 					</figure>
 				) : mascot ? (
 					<div class="project-card__media project-card__media--mascot">
@@ -208,11 +211,16 @@ const titleId = `project-${id}`;
 		@apply m-0 h-24 shrink-0 overflow-hidden border border-term-frame/60 bg-[#1d2021];
 	}
 
-	.project-card__media img {
+	/* The screenshot strip is a dark terminal in both themes, and so is its ASCII layer. */
+	.project-card__media :global(.ascii-image) {
+		--ascii-bg: 29, 32, 33;
+	}
+
+	.project-card__media :global(img) {
 		@apply size-full object-cover object-left-top transition-transform duration-500 motion-reduce:transition-none;
 	}
 
-	.project-card:hover .project-card__media img {
+	.project-card:hover .project-card__media :global(img) {
 		@apply scale-[1.02] motion-reduce:scale-100;
 	}
 
