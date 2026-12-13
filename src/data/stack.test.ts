@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MAP_TECH_IDS, STACK_PROJECTS, TECH_RELATIONS, projectsUsing } from "./stack.ts";
+import { MAP_TECH_IDS, STACK_PROJECTS, TECH_RELATIONS, buildStackData, projectsUsing } from "./stack.ts";
 import { projects } from "./projects.ts";
 import { matchingProjects } from "../lib/tech/relations.ts";
 
@@ -36,4 +36,28 @@ test("map nodes are the technologies with at least one project", () => {
 	for (const id of MAP_TECH_IDS) assert.ok(projectsUsing(id).length > 0, id);
 	assert.equal(new Set(MAP_TECH_IDS).size, MAP_TECH_IDS.length);
 	assert.deepEqual(projectsUsing("csharp"), [], "C# has no public project");
+});
+
+test("stack data lists map technologies and CV skills, without inventing relations", () => {
+	const data = buildStackData([{ name: "C#", keywords: [".NET"] }, { name: "Rust", keywords: ["Ratatui"] }, { name: "Not a tech" }]);
+	const csharp = data.techs.find(({ id }) => id === "csharp");
+	assert.ok(csharp, "a CV skill without projects is in the list");
+	assert.deepEqual(csharp.projects, []);
+	assert.equal(data.layout.nodes.csharp, undefined, "but not on the map");
+	assert.deepEqual(data.techs.find(({ id }) => id === "rust")?.notes, ["Ratatui"]);
+	for (const id of MAP_TECH_IDS) assert.ok(data.layout.nodes[id], `${id} on the map`);
+	for (const { id } of data.projects) assert.ok(data.layout.nodes[id], `${id} on the map`);
+	assert.equal(new Set(data.techs.map(({ id }) => id)).size, data.techs.length, "no duplicates");
+});
+
+test("stack data keeps the listing numbers and region order", () => {
+	const data = buildStackData();
+	assert.deepEqual(
+		data.projects.map(({ id, number }) => [id, number]),
+		STACK_PROJECTS.map(({ id }, i) => [id, i + 1]),
+	);
+	const regions = data.regions.map(({ id }) => id);
+	const order = data.techs.map(({ region }) => regions.indexOf(region));
+	assert.deepEqual(order, [...order].sort((a, b) => a - b));
+	assert.ok(data.techs.every(({ projects: used }) => used.length > 0), "without skills, only technologies with projects");
 });
