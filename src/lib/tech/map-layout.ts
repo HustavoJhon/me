@@ -103,6 +103,8 @@ export interface Camera {
 	distance: number;
 	/** Pixels per scene unit at the centre. */
 	scale: number;
+	/** Vertical pixels per unit, when the scene is flatter than it is wide; `scale` otherwise. */
+	scaleY?: number;
 	cx: number;
 	cy: number;
 }
@@ -131,7 +133,7 @@ export interface Projected {
 export function project(point: Vec3, camera: Camera): Projected {
 	const r = rotate(point, camera.yaw, camera.pitch);
 	const scale = camera.distance / (camera.distance - r.z);
-	return { x: camera.cx + r.x * camera.scale * scale, y: camera.cy + r.y * camera.scale * scale, depth: r.z, scale };
+	return { x: camera.cx + r.x * camera.scale * scale, y: camera.cy + r.y * (camera.scaleY ?? camera.scale) * scale, depth: r.z, scale };
 }
 
 /** The yaw that brings a point to the front, facing the viewer. */

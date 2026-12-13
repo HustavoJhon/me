@@ -67,6 +67,8 @@ test("project applies perspective: nearer points are larger", () => {
 	assert.ok(front.depth > back.depth);
 	const right = project({ x: 1, y: 0, z: 0 }, camera);
 	assert.equal(right.x, 300);
+	const flat = project({ x: 0, y: 1, z: 0 }, { ...camera, scaleY: 50 });
+	assert.equal(flat.y, 200);
 });
 
 test("a negative pitch looks from above: the front of the ring drops", () => {
