@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import KeyboardManager from "@/components/KeyboardManager.astro";
+import AsciiImage from "@/components/ascii/AsciiImage.astro";
 import Mascot from "@/components/ascii/Mascot.astro";
 import TableOfContents from "@/components/blog/TableOfContents.astro";
 import { getPosts, postReadingMinutes, type Post } from "@/lib/blog/collection";
@@ -98,7 +99,16 @@ const postLdJson = JSON.stringify(postLd).replace(/</g, "\\u003c");
 			{
 				cover && (
 					<figure class="mt-8">
-						<img src={cover.src.src} width={cover.src.width} height={cover.src.height} alt={cover.alt} decoding="async" fetchpriority="high" class="w-full border border-term-frame" />
+						<AsciiImage
+							src={cover.src.src}
+							width={cover.src.width}
+							height={cover.src.height}
+							alt={cover.alt}
+							loading="eager"
+							fetchpriority="high"
+							class="border border-term-frame"
+							imgClass="h-auto w-full"
+						/>
 					</figure>
 				)
 			}
