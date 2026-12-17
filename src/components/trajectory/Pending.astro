@@ -1,0 +1,25 @@
+---
+/**
+ * Marks a field still to be written (see src/data/trajectory/types.ts). Shown only by
+ * `astro dev`: the production build leaves nothing, so the public page never shows a gap.
+ */
+interface Props {
+	what: string;
+}
+---
+
+{
+	import.meta.env.DEV && (
+		<p class="pending" data-pending>
+			<span aria-hidden="true">// TODO: </span>completar {Astro.props.what}
+		</p>
+	)
+}
+
+<style>
+	@reference "../../styles/global.css";
+
+	.pending {
+		@apply border border-dashed border-term-orange px-2 py-1 text-xs text-term-orange;
+	}
+</style>

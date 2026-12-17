@@ -1,43 +1,378 @@
 ---
+/**
+ * Education: one card per institution with its ASCII logo, what I learned there, projects,
+ * responsibilities and the stack of that stage. Content: src/data/trajectory/education.ts.
+ */
 import Section from "../Section.astro";
-import { education } from "@cv";
-import { yearOf } from "@/lib/date";
+import AsciiFrame from "@/components/ascii/AsciiFrame.astro";
+import AsciiLogo from "@/components/ascii/AsciiLogo.astro";
+import Pending from "@/components/trajectory/Pending.astro";
+import TechTag from "@/components/trajectory/TechTag.astro";
+import { certificates, education } from "@cv";
+import { STACK_GROUPS, STACK_STATUS, buildCertificates, buildInstitutions, certificatesDuring, resolveTech, type StackStatus } from "@/data/trajectory";
 
 interface Props {
 	className?: string;
 	/** Number shown in the section header. */
 	index?: string;
 }
+
+const institutions = buildInstitutions(education);
+const allCertificates = buildCertificates(certificates);
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 ---
 
 <Section index={Astro.props.index} className={Astro.props.className} title="Educación">
-	<ul class="flex flex-col gap-5 print:gap-2">
+	<p class="prompt print:hidden" aria-hidden="true">cat ~/educacion/*.md</p>
+
+	<ol class="edu-list print:hidden">
 		{
-			education.map(({ institution, startDate, endDate, area, studyType, url }) => {
-				const years = `${yearOf(startDate)} – ${endDate ? yearOf(endDate) : "Actualidad"}`;
+			institutions.map((inst) => {
+				const titleId = `edu-${inst.id}-title`;
+				const applied = inst.knowledge.filter(({ status }) => status === "applied");
+				const developing = inst.knowledge.filter(({ status }) => status === "developing");
+				const groups = STACK_GROUPS.map((group) => ({ group, entries: inst.stack.filter((entry) => entry.group === group) })).filter(({ entries }) => entries.length > 0);
+				const statuses = (Object.keys(STACK_STATUS) as StackStatus[]).filter((status) => inst.stack.some((entry) => entry.status === status));
+				const projectsById = new Map(inst.projects.map((project) => [project.id, project]));
+				const during = certificatesDuring(inst, allCertificates);
+				const finished = inst.status === "finished";
 
 				return (
-					<li class="flex gap-3">
-<span class="hidden shrink-0 text-term-pink sm:inline print:hidden" aria-hidden="true">▸</span>
-						<div class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 print:flex-col print:gap-0">
-							<div class="min-w-0">
-								<h3 class="font-medium">
-									{url ? (
-										<a class="decoration-dotted underline-offset-4 hover:text-skin-hue hover:underline" href={url} target="_blank" rel="noopener noreferrer">
-											{institution}
+					<li id={`edu-${inst.id}`} class="scroll-mt-24">
+						<AsciiFrame as="article" variant="rounded" padding="md" aria-labelledby={titleId}>
+							<span slot="title" class="edu__path">
+								~/educacion/{inst.id}
+							</span>
+							<span slot="meta" class:list={["edu__state", { "edu__state--live": !finished }]} aria-hidden="true">
+								{finished ? "● finalizado" : "○ en curso"}
+							</span>
+
+							<div class="edu">
+								<header class="edu__head">
+									<AsciiLogo logo={inst.logo} class="edu__logo" max="0.875rem" />
+									<div class="flex flex-col gap-1">
+										<h3 id={titleId} class="edu__name">
+											{inst.name}
+										</h3>
+										{inst.fullName && <p class="text-xs text-skin-muted">{inst.fullName}</p>}
+										<p class="edu__degree">{inst.degree}</p>
+									</div>
+									<dl class="edu__facts">
+										<div>
+											<dt>periodo</dt>
+											<dd class="text-term-yellow tabular-nums">
+												<time datetime={String(inst.startYear)}>{inst.startYear}</time> <span aria-hidden="true">→</span>
+												<span class="sr-only">a</span> <time datetime={String(inst.endYear)}>{inst.endYear}</time>
+												{!finished && <span class="text-skin-muted"> (previsto)</span>}
+											</dd>
+										</div>
+										<div>
+											<dt>estado</dt>
+											<dd>{finished ? (inst.statusNote ?? "Finalizado") : "En curso"}</dd>
+										</div>
+										{inst.location && (
+											<div>
+												<dt>sede</dt>
+												<dd>{inst.location}</dd>
+											</div>
+										)}
+									</dl>
+									<a class="term-btn w-fit text-skin-muted" href={inst.url} target="_blank" rel="noopener noreferrer">
+										sitio web ↗<span class="sr-only"> de {inst.name} (se abre en una pestaña nueva)</span>
+									</a>
+								</header>
+
+								<div class="edu__body">
+									<section class="edu__block edu__block--wide" aria-labelledby={`${titleId}-training`}>
+										<h4 id={`${titleId}-training`}>{finished ? "Formación técnica" : "Formación"}</h4>
+										<p class="text-skin-base">{inst.training}</p>
+									</section>
+
+									<section class="edu__block" aria-labelledby={`${titleId}-knowledge`}>
+										<h4 id={`${titleId}-knowledge`}>Conocimientos {finished ? "adquiridos" : ""}</h4>
+										{developing.length > 0 ? (
+											<>
+												<p class="edu__sub">Ya aplico</p>
+												<ul class="checklist" data-status="applied">
+													{applied.map(({ text }) => (
+														<li>{text}</li>
+													))}
+												</ul>
+												<p class="edu__sub mt-3">Estoy desarrollando</p>
+												<ul class="checklist" data-status="developing">
+													{developing.map(({ text }) => (
+														<li>{text}</li>
+													))}
+												</ul>
+											</>
+										) : applied.length > 0 ? (
+											<ul class="checklist" data-status="applied">
+												{applied.map(({ text }) => (
+													<li>{text}</li>
+												))}
+											</ul>
+										) : (
+											<Pending what="los conocimientos de esta etapa" />
+										)}
+									</section>
+
+									<section class="edu__block" aria-labelledby={`${titleId}-projects`}>
+										<h4 id={`${titleId}-projects`}>Proyectos realizados</h4>
+										{inst.projects.length > 0 ? (
+											<ul class="flex flex-col gap-3">
+												{inst.projects.map((project) => (
+													<li id={`edu-${inst.id}-${project.id}`} class="edu-project">
+														<p class="edu-project__name">
+															{project.repo ? (
+																<a href={project.repo} target="_blank" rel="noopener noreferrer">
+																	{project.name} ↗<span class="sr-only"> (repositorio público, se abre en una pestaña nueva)</span>
+																</a>
+															) : (
+																project.name
+															)}
+															{(project.course || project.year) && <span class="edu-project__meta">{[project.course, project.year].filter(Boolean).join(" · ")}</span>}
+														</p>
+														<p>{project.summary}</p>
+														{project.role && (
+															<p class="text-xs">
+																<span class="text-term-aqua">mi rol:</span> {project.role}
+															</p>
+														)}
+													</li>
+												))}
+											</ul>
+										) : (
+											<Pending what="los proyectos de esta etapa" />
+										)}
+									</section>
+
+									<section class="edu__block" aria-labelledby={`${titleId}-duties`}>
+										<h4 id={`${titleId}-duties`}>Logros y responsabilidades</h4>
+										{inst.achievements.length > 0 && (
+											<ul class="dash-list edu__list">
+												{inst.achievements.map((item) => (
+													<li>
+														<span class="text-term-yellow">logro:</span> {item}
+													</li>
+												))}
+											</ul>
+										)}
+										{inst.responsibilities.length > 0 && (
+											<ul class="dash-list edu__list">
+												{inst.responsibilities.map((item) => (
+													<li>{item}</li>
+												))}
+											</ul>
+										)}
+										{inst.achievements.length === 0 && <Pending what="los logros académicos" />}
+										{inst.responsibilities.length === 0 && <Pending what="las responsabilidades" />}
+									</section>
+
+									<section class="edu__block edu__block--wide" aria-labelledby={`${titleId}-stack`}>
+										<h4 id={`${titleId}-stack`}>Stack de esta etapa</h4>
+										<p class="edu__legend" aria-hidden="true">
+											{statuses.map((status) => (
+												<span>
+													<span class="text-term-pink">{STACK_STATUS[status].marker}</span> {STACK_STATUS[status].label.toLowerCase()}
+												</span>
+											))}
+										</p>
+										<div class="edu__stack">
+											{groups.map(({ group, entries }) => (
+												<div class="edu__stack-group">
+													<p class="edu__sub">{group}</p>
+													<ul class="flex flex-wrap gap-1.5">
+														{entries.map((entry) => {
+															const used = (entry.projects ?? []).map((id) => projectsById.get(id)!);
+															const repo = used.find(({ repo }) => repo)?.repo;
+															const status = STACK_STATUS[entry.status].label.toLowerCase();
+															const names = used.map(({ name }) => name).join(", ");
+															const note = names ? `${status}: ${names}` : status;
+															return <TechTag tech={entry.tech} marker={STACK_STATUS[entry.status].marker} href={repo} note={note} title={`${resolveTech(entry.tech).label}: ${note}`} />;
+														})}
+													</ul>
+												</div>
+											))}
+										</div>
+									</section>
+								</div>
+
+								{during.length > 0 && (
+									<p class="edu__certs">
+										<span class="text-term-green" aria-hidden="true">
+											+
+										</span>{" "}
+										En esta etapa también obtuve {plural(during.length, "certificado", "certificados")} en plataformas de aprendizaje.{" "}
+										<a href="#section-certificaciones" class="edu__certs-link">
+											ver certificaciones →
 										</a>
-									) : (
-										institution
-									)}
-								</h3>
-								<p>{[studyType, area].filter(Boolean).join(" · ")}</p>
+									</p>
+								)}
 							</div>
-							<p class="shrink-0 text-xs text-term-yellow tabular-nums print:text-skin-muted">{years}</p>
-						</div>
+						</AsciiFrame>
 					</li>
 				);
 			})
 		}
+	</ol>
+
+	<!-- Print: the compact CV column. -->
+	<ul class="hidden flex-col gap-2 print:flex">
+		{
+			[...institutions].reverse().map((inst) => (
+				<li>
+					<h3 class="font-medium">{inst.name}</h3>
+					<p>{inst.degree}</p>
+					<p class="text-skin-muted">
+						{inst.startYear} – {inst.status === "finished" ? inst.endYear : "actualidad"}
+					</p>
+				</li>
+			))
+		}
 	</ul>
 </Section>
 
+<style>
+	@reference "../../styles/global.css";
+
+	.edu-list {
+		@apply flex flex-col gap-8;
+	}
+
+	.edu__path {
+		@apply text-sm font-bold text-term-pink;
+	}
+
+	.edu__state {
+		@apply text-xs text-term-green;
+	}
+
+	.edu__state--live {
+		@apply text-term-yellow;
+	}
+
+	/* Logo and facts beside the content on large screens, above it on small ones. */
+	.edu {
+		@apply grid gap-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-x-8;
+	}
+
+	.edu__head {
+		@apply flex min-w-0 flex-col gap-3 lg:row-span-2;
+	}
+
+	.edu__head :global(.edu__logo) {
+		@apply max-w-[16rem] text-skin-hue;
+	}
+
+	.edu__name {
+		@apply text-lg leading-snug font-bold;
+	}
+
+	.edu__degree {
+		@apply text-sm text-skin-base;
+	}
+
+	.edu__facts {
+		@apply flex flex-col gap-0.5 text-xs;
+	}
+
+	.edu__facts > div {
+		@apply flex gap-[1ch];
+	}
+
+	.edu__facts dt {
+		@apply w-[8ch] shrink-0 text-term-aqua;
+	}
+
+	.edu__facts dt::after {
+		content: ":";
+	}
+
+	.edu__body {
+		@apply grid min-w-0 gap-x-8 gap-y-6 text-sm md:grid-cols-2;
+	}
+
+	.edu__block {
+		@apply flex min-w-0 flex-col gap-2;
+	}
+
+	.edu__block--wide {
+		@apply md:col-span-2;
+	}
+
+	h4 {
+		@apply text-xs font-bold tracking-wide text-term-aqua uppercase;
+	}
+
+	h4::before {
+		content: "## ";
+		content: "## " / "";
+		@apply text-term-frame;
+	}
+
+	.edu__sub {
+		@apply text-xs font-semibold text-skin-muted;
+	}
+
+	/* "[x]" applied, "[~]" still developing: the sub-headings say it in words. */
+	.checklist > li {
+		@apply relative pl-[4ch] text-skin-base;
+	}
+
+	.checklist > li + li {
+		@apply mt-1;
+	}
+
+	.checklist > li::before {
+		@apply absolute left-0 text-term-green;
+		content: "[x]";
+		content: "[x]" / "";
+	}
+
+	.checklist[data-status="developing"] > li::before {
+		@apply text-term-yellow;
+		content: "[~]";
+		content: "[~]" / "";
+	}
+
+	.edu__list {
+		@apply flex flex-col gap-1.5 text-skin-base;
+	}
+
+	.edu-project {
+		@apply flex flex-col gap-1 border-l border-term-frame/60 pl-3;
+	}
+
+	.edu-project__name {
+		@apply flex flex-wrap items-baseline gap-x-2 font-medium text-skin-base;
+	}
+
+	.edu-project__name a {
+		@apply text-skin-hue decoration-dotted underline-offset-4 hover:underline;
+	}
+
+	.edu-project__meta {
+		@apply text-xs font-normal text-skin-muted;
+	}
+
+	.edu__legend {
+		@apply flex flex-wrap gap-x-4 text-xs text-skin-muted;
+	}
+
+	.edu__stack {
+		@apply grid gap-3 sm:grid-cols-2 xl:grid-cols-3;
+	}
+
+	.edu__stack-group {
+		@apply flex flex-col gap-1.5;
+	}
+
+	.edu__certs {
+		@apply pt-3 text-xs text-skin-muted lg:col-start-2;
+		border-top: 1px dashed rgba(var(--term-frame), 0.6);
+	}
+
+	.edu__certs-link {
+		@apply whitespace-nowrap text-skin-hue underline-offset-4 hover:underline;
+	}
+</style>
