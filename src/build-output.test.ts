@@ -74,3 +74,31 @@ test("the stack data embedded in the page matches the build", { skip }, () => {
 	}
 	assert.deepEqual(data.layout, expected.layout);
 });
+
+test("without JavaScript every certificate and event is listed, with its own description", { skip }, async () => {
+	const { buildCertificates, buildEvents } = await import("./data/trajectory/index.ts");
+	const cv = JSON.parse(readFileSync(new URL("../cv.json", import.meta.url), "utf8"));
+	const html = read("index.html");
+	const items = html.match(/<li [^>]*data-item[ >][^>]*>/g) ?? [];
+	const certificates = buildCertificates(cv.certificates);
+	const events = buildEvents(cv.certificates);
+	assert.equal(items.length, certificates.length + events.length);
+	for (const item of items) assert.doesNotMatch(item, / hidden[ >]/, "items are hidden only by the script");
+	const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+	for (const certificate of certificates) assert.ok(html.includes(escape(certificate.summary)) || html.includes(certificate.summary), `${certificate.id}: description missing`);
+	for (const event of events) assert.ok(html.includes(event.description), `${event.id}: description missing`);
+	// Filters and "show more" only appear once the script runs.
+	for (const tag of html.match(/<[a-z]+ [^>]*data-facets-js[^>]*>/g) ?? []) assert.match(tag, / hidden[ >]/);
+	for (const tag of html.match(/<button [^>]*data-facet-more[^>]*>/g) ?? []) assert.match(tag, / hidden[ >]/);
+});
+
+test("every local certificate link points to a file in the build", { skip }, () => {
+	const html = read("index.html");
+	const pdfs = [...new Set([...html.matchAll(/href="(\/certificates\/[^"]+)"/g)].map(([, href]) => href))];
+	assert.ok(pdfs.length >= 14, `only ${pdfs.length} certificate links`);
+	for (const href of pdfs) assert.ok(existsSync(new URL(href.slice(1), dist)), `${href} is not in dist/`);
+});
+
+test("the production build never shows pending fields", { skip }, () => {
+	assert.doesNotMatch(read("index.html"), /data-pending|TODO: completar/);
+});
