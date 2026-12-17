@@ -9,7 +9,7 @@
   <h3 align="center">Portfolio</h3>
 
   <p align="center">
-    My personal website and printable CV, in Spanish: projects, skills, experience, certificates and GitHub activity.<br>
+    My personal website and printable CV, in Spanish: projects, skills, experience, education, certificates, events and GitHub activity.<br>
     <a href="https://hustavojhon.vercel.app">hustavojhon.vercel.app</a>
   </p>
 
@@ -35,6 +35,18 @@ pnpm dev        # http://localhost:4321
 ### Content
 
 Edit `cv.json`. Certificates listed there link to PDFs in `public/certificates/`; keep each entry's title, issuer and date identical to what is printed on the certificate.
+
+### Education, certificates and events
+
+The Educación, Certificaciones and Eventos sections read typed data from `src/data/trajectory/`, joined with `cv.json` by URL: `cv.json` keeps the facts printed on each document, these files add what I learned and where I use it. No component needs to change to add content.
+
+- **Certificate**: add it to `cv.json` (PDF in `public/certificates/`), then an entry in `certificates.ts` with the same `url`: platform, category, hours as printed, a first-person `summary`, `skills`, `tech` and `applied` (only real projects or work). The platform's count and areas update by themselves.
+- **Platform**: `platforms.ts`. Its `issuers` must match the `issuer` of its certificates in `cv.json`.
+- **Event**: `events.ts`. If it has a certificate in `cv.json`, point to it with `certificate` (its URL) so it is listed once. Set `participation` only when a document confirms it.
+- **Institution**: `education.ts`, matched to `cv.json` `education` by `url` (dates, area and study type come from there).
+- **Logos**: `{ kind: "letters", text: "UC" }` draws block letters (`src/lib/ascii/block-font.ts`, A–Z); `{ kind: "art", lines: [...] }` takes hand-drawn lines of equal width.
+
+Leave a field empty rather than guessing: `pnpm dev` marks empty fields with "TODO: completar", the production build hides them. `pnpm test` checks that every `cv.json` certificate is described once, every PDF exists and every technology id is known.
 
 ### Projects
 
