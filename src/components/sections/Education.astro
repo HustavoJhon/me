@@ -217,7 +217,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 	</ol>
 
 	<!-- Print: the compact CV column. -->
-	<ul class="hidden flex-col gap-2 print:flex">
+	<ul class="hidden flex-col gap-2 text-xs print:flex">
 		{
 			[...institutions].reverse().map((inst) => (
 				<li>
@@ -237,6 +237,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 	.edu-list {
 		@apply flex flex-col gap-8;
+	}
+
+	/* Print keeps only the compact list below (this rule outranks the print:hidden utility). */
+	@media print {
+		.edu-list {
+			display: none;
+		}
 	}
 
 	.edu__path {

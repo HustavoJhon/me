@@ -218,7 +218,7 @@ const participations = (Object.keys(PARTICIPATION) as Participation[]).filter((k
 	</div>
 
 	<!-- Print: the compact CV column. -->
-	<ul class="hidden flex-col gap-1 print:flex">
+	<ul class="hidden flex-col gap-1 text-xs print:flex">
 		{
 			events.map(({ name, date, location }) => (
 				<li>
@@ -239,6 +239,13 @@ const participations = (Object.keys(PARTICIPATION) as Participation[]).filter((k
 
 	.events {
 		@apply flex flex-col gap-4;
+	}
+
+	/* Print keeps only the compact list below (this rule outranks the print:hidden utility). */
+	@media print {
+		.events {
+			display: none;
+		}
 	}
 
 	.filters {
