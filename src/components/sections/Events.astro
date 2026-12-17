@@ -1,0 +1,363 @@
+---
+/**
+ * Congresses, hackathons, talks and other events: what each one was and, above all, what it
+ * gave me. Content: src/data/trajectory/events.ts (with certificates from cv.json). Fields
+ * still empty are marked only in `astro dev`.
+ */
+import Section from "../Section.astro";
+import AsciiFrame from "@/components/ascii/AsciiFrame.astro";
+import AsciiLogo from "@/components/ascii/AsciiLogo.astro";
+import Pending from "@/components/trajectory/Pending.astro";
+import TechTag from "@/components/trajectory/TechTag.astro";
+import { certificates } from "@cv";
+import { EVENT_CATEGORIES, PARTICIPATION, buildEvents, yearsOf, type EventCategory, type Participation } from "@/data/trajectory";
+import { formatDate, yearOf } from "@/lib/date";
+
+interface Props {
+	className?: string;
+	/** Number shown in the section header. */
+	index?: string;
+}
+
+const events = buildEvents(certificates);
+const years = yearsOf(events);
+const categories = (Object.keys(EVENT_CATEGORIES) as EventCategory[]).filter((category) => events.some((event) => event.category === category));
+const participations = (Object.keys(PARTICIPATION) as Participation[]).filter((kind) => events.some((event) => event.participation === kind));
+---
+
+<Section index={Astro.props.index} className={Astro.props.className} title="Eventos" path="~/eventos">
+	<p class="prompt print:hidden" aria-hidden="true">grep -r "aprendí" ~/eventos</p>
+	<p class="-mt-3 max-w-3xl text-sm text-skin-base print:hidden">Hackathons, congresos, charlas y talleres en los que participé, y lo que cada uno me aportó.</p>
+
+	<div class="events print:hidden" data-facets data-page-size="6" data-noun="evento" data-noun-plural="eventos">
+		{
+			events.length > 1 && (
+				<div class="filters" data-facets-js hidden>
+					<div class="filters__row" role="group" aria-labelledby="events-filter-year">
+						<span id="events-filter-year" class="filters__label">año</span>
+						<button type="button" class="term-btn filter-btn" data-facet="year" data-value="" aria-pressed="true">
+							todos
+						</button>
+						{years.map((year) => (
+							<button type="button" class="term-btn filter-btn" data-facet="year" data-value={String(year)} aria-pressed="false">
+								{year}
+							</button>
+						))}
+					</div>
+					<div class="filters__row" role="group" aria-labelledby="events-filter-category">
+						<span id="events-filter-category" class="filters__label">categoría</span>
+						<button type="button" class="term-btn filter-btn" data-facet="category" data-value="" aria-pressed="true">
+							todas
+						</button>
+						{categories.map((category) => (
+							<button type="button" class="term-btn filter-btn" data-facet="category" data-value={category} aria-pressed="false">
+								{EVENT_CATEGORIES[category].toLowerCase()}
+							</button>
+						))}
+					</div>
+					{participations.length > 0 && (
+						<div class="filters__row" role="group" aria-labelledby="events-filter-role">
+							<span id="events-filter-role" class="filters__label">rol</span>
+							<button type="button" class="term-btn filter-btn" data-facet="participation" data-value="" aria-pressed="true">
+								todos
+							</button>
+							{participations.map((kind) => (
+								<button type="button" class="term-btn filter-btn" data-facet="participation" data-value={kind} aria-pressed="false">
+									{PARTICIPATION[kind].toLowerCase()}
+								</button>
+							))}
+						</div>
+					)}
+					<div class="flex flex-wrap items-center gap-x-4">
+						<button type="button" class="term-btn filters__reset text-skin-muted" data-facet-reset disabled>
+							limpiar filtros
+						</button>
+						<p class="text-xs text-skin-muted" role="status" aria-live="polite" data-facet-status />
+					</div>
+				</div>
+			)
+		}
+
+		<ol class="flex flex-col gap-6">
+			{
+				events.map((event) => {
+					const titleId = `event-${event.id}`;
+					const evidence = [
+						...(event.evidence ? [{ label: event.evidence.isPdf ? "ver certificado PDF" : "ver publicación", href: event.evidence.href, primary: true }] : []),
+						...event.links.map((link) => ({ ...link, primary: false })),
+					];
+					return (
+						<li id={titleId} class="scroll-mt-24" data-item data-year={String(yearOf(event.date))} data-category={event.category} data-participation={event.participation ?? ""}>
+							<AsciiFrame as="article" variant="single" padding="md" aria-labelledby={`${titleId}-title`}>
+								<span slot="title" class="event__kind" aria-hidden="true">
+									{EVENT_CATEGORIES[event.category].toLowerCase()}
+								</span>
+								<span slot="meta" class="text-xs text-term-yellow" aria-hidden="true">
+									{yearOf(event.date)}
+								</span>
+
+								<div class="event">
+									<header class="event__head">
+										<h3 id={`${titleId}-title`} class="event__name" tabindex="-1" data-item-focus>
+											{event.name}
+										</h3>
+										{event.organizer && <p class="text-xs text-skin-muted">Organiza: {event.organizer}</p>}
+									</header>
+									<aside class="event__side" aria-label={`Datos de ${event.name}`}>
+										{event.logo && <AsciiLogo logo={event.logo} class="event__logo" />}
+										<dl class="event__facts">
+											<div>
+												<dt>fecha</dt>
+												<dd class="text-term-yellow">
+													<time datetime={event.date}>{formatDate(event.date)}</time>
+												</dd>
+											</div>
+											{event.location && (
+												<div>
+													<dt>lugar</dt>
+													<dd>{event.location}</dd>
+												</div>
+											)}
+											<div>
+												<dt>tipo</dt>
+												<dd>{EVENT_CATEGORIES[event.category]}</dd>
+											</div>
+											{event.participation && (
+												<div>
+													<dt>rol</dt>
+													<dd class="text-term-pink">{PARTICIPATION[event.participation]}</dd>
+												</div>
+											)}
+										</dl>
+										{!event.location && <Pending what="el lugar" />}
+										{!event.participation && <Pending what="el tipo de participación (si hay constancia)" />}
+										{evidence.length > 0 ? (
+											<div class="flex flex-col items-start">
+												{evidence.map(({ label, href, primary }) => (
+													<a class:list={["term-btn event__evidence", primary ? "text-skin-hue" : "text-skin-muted"]} href={href} target="_blank" rel="noopener noreferrer">
+														{label} ↗<span class="sr-only"> de {event.name} (se abre en una pestaña nueva)</span>
+													</a>
+												))}
+											</div>
+										) : null}
+										{!event.evidence && <Pending what="el certificado o constancia" />}
+									</aside>
+
+									<div class="event__body">
+										<p class="text-skin-base">{event.description}</p>
+
+										{event.learned.length > 0 ? (
+											<AsciiFrame as="section" tone="accent" padding="sm" class="event__learned" aria-labelledby={`${titleId}-learned`}>
+												<h4 slot="title" class="event__learned-title" id={`${titleId}-learned`}>
+													qué aprendí
+												</h4>
+												<ul class="dash-list flex flex-col gap-1.5 text-skin-base">
+													{event.learned.map((item) => (
+														<li>{item}</li>
+													))}
+												</ul>
+											</AsciiFrame>
+										) : (
+											<Pending what="qué aprendí en este evento" />
+										)}
+
+										<div class="event__grid">
+											{(event.topics.length > 0 || event.tech.length > 0) && (
+												<section aria-labelledby={`${titleId}-topics`} class="flex flex-col gap-2">
+													<h4 id={`${titleId}-topics`}>Temas y tecnologías</h4>
+													{event.topics.length > 0 && (
+														<ul class="dash-list flex flex-col gap-0.5 text-xs text-skin-base">
+															{event.topics.map((topic) => (
+																<li>{topic}</li>
+															))}
+														</ul>
+													)}
+													{event.tech.length > 0 && (
+														<ul class="flex flex-wrap gap-1.5">
+															{event.tech.map((tech) => (
+																<TechTag tech={tech} />
+															))}
+														</ul>
+													)}
+												</section>
+											)}
+											{event.ideas.length > 0 && (
+												<section aria-labelledby={`${titleId}-ideas`} class="flex flex-col gap-2">
+													<h4 id={`${titleId}-ideas`}>Ideas y experiencias</h4>
+													<ul class="dash-list flex flex-col gap-0.5 text-xs text-skin-base">
+														{event.ideas.map((idea) => (
+															<li>{idea}</li>
+														))}
+													</ul>
+												</section>
+											)}
+											{event.application.length > 0 && (
+												<section aria-labelledby={`${titleId}-apply`} class="flex flex-col gap-2">
+													<h4 id={`${titleId}-apply`}>Cómo lo aplico</h4>
+													<ul class="dash-list flex flex-col gap-0.5 text-xs text-skin-base">
+														{event.application.map((item) => (
+															<li>{item}</li>
+														))}
+													</ul>
+												</section>
+											)}
+										</div>
+										{event.topics.length === 0 && <Pending what="los temas y tecnologías" />}
+										{event.ideas.length === 0 && <Pending what="las ideas o experiencias que me aportó" />}
+										{event.application.length === 0 && <Pending what="cómo aplico lo aprendido" />}
+									</div>
+								</div>
+							</AsciiFrame>
+						</li>
+					);
+				})
+			}
+		</ol>
+		<p class="text-sm text-skin-muted" data-facet-empty hidden>Ningún evento coincide con estos filtros.</p>
+		<button type="button" class="term-btn w-fit text-skin-hue" data-facet-more hidden></button>
+	</div>
+
+	<!-- Print: the compact CV column. -->
+	<ul class="hidden flex-col gap-1 print:flex">
+		{
+			events.map(({ name, date, location }) => (
+				<li>
+					{name} <span class="text-skin-muted">· {[location, yearOf(date)].filter(Boolean).join(", ")}</span>
+				</li>
+			))
+		}
+	</ul>
+</Section>
+
+<script>
+	import { initFacets } from "@/components/trajectory/facet-filter";
+	document.querySelectorAll<HTMLElement>(".events[data-facets]").forEach(initFacets);
+</script>
+
+<style>
+	@reference "../../styles/global.css";
+
+	.events {
+		@apply flex flex-col gap-4;
+	}
+
+	.filters {
+		@apply flex flex-col gap-1;
+	}
+
+	.filters[hidden],
+	[data-item][hidden],
+	[data-facet-more][hidden],
+	[data-facet-empty][hidden] {
+		display: none;
+	}
+
+	.filters__row {
+		@apply flex flex-wrap items-center gap-x-1;
+	}
+
+	.filters__label {
+		@apply w-full text-xs text-term-aqua sm:w-[11ch];
+	}
+
+	.filters__label::after {
+		content: ":";
+	}
+
+	.filter-btn {
+		@apply text-skin-muted;
+	}
+
+	.filter-btn[aria-pressed="true"] {
+		@apply bg-skin-button-accent font-bold text-skin-inverted;
+	}
+
+	.filter-btn[aria-pressed="true"]::before,
+	.filter-btn[aria-pressed="true"]::after {
+		color: inherit;
+	}
+
+	.filters__reset:disabled {
+		@apply cursor-default opacity-60;
+	}
+
+	.filters__reset:disabled:hover {
+		@apply bg-transparent text-skin-muted;
+	}
+
+	.event__kind {
+		@apply text-xs font-bold text-term-pink;
+	}
+
+	/* Title first on small screens; on large ones the facts take the left column. */
+	.event {
+		@apply grid gap-5 text-sm lg:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-4;
+	}
+
+	.event__head {
+		@apply flex min-w-0 flex-col gap-1 lg:col-start-2 lg:row-start-1;
+	}
+
+	.event__side {
+		@apply flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1;
+	}
+
+	.event__side :global(.event__logo) {
+		@apply w-[13ch] text-skin-hue;
+	}
+
+	.event__facts {
+		@apply flex flex-col gap-0.5 text-xs;
+	}
+
+	.event__facts > div {
+		@apply flex gap-[1ch];
+	}
+
+	.event__facts dt {
+		@apply w-[7ch] shrink-0 text-term-aqua;
+	}
+
+	.event__facts dt::after {
+		content: ":";
+	}
+
+	/* Long labels wrap inside the side column instead of running into the story. */
+	.event__evidence {
+		@apply max-w-full text-left whitespace-normal;
+	}
+
+	.event__body {
+		@apply flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-2;
+	}
+
+	.event__name {
+		@apply text-lg leading-snug font-bold outline-none;
+	}
+
+	.event__name:focus-visible {
+		@apply outline-2 outline-offset-2 outline-skin-hue;
+	}
+
+	h4.event__learned-title {
+		@apply text-term-pink;
+	}
+
+	h4.event__learned-title::before {
+		content: none;
+	}
+
+	.event__grid {
+		@apply grid gap-4 md:grid-cols-2;
+	}
+
+	h4 {
+		@apply text-xs font-bold tracking-wide text-term-aqua uppercase;
+	}
+
+	h4::before {
+		content: "## ";
+		content: "## " / "";
+		@apply text-term-frame;
+	}
+</style>

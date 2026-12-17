@@ -16,7 +16,7 @@ export const events: EventEntry[] = [
 		category: "hackathon",
 		// KRYVANTA was built for it with the hackathon's dataset (README of the repository).
 		participation: "participant",
-		links: [{ label: "Repositorio de KRYVANTA", href: "https://github.com/HustavoJhon/kryvanta" }],
+		links: [{ label: "Código de KRYVANTA", href: "https://github.com/HustavoJhon/kryvanta" }],
 		description:
 			"Hackatón sobre los quipus andinos. Participé en equipo con KRYVANTA, una plataforma de investigación computacional de quipus sobre el conjunto de datos de la hackatón y el Open Khipu Repository, con API en Python y visualización en React y three.js.",
 		learned: [
@@ -32,7 +32,7 @@ export const events: EventEntry[] = [
 	{
 		id: "space-apps-cusco-2024",
 		name: "NASA Space Apps Challenge — Cusco",
-		logo: { kind: "art", lines: ["   .--.   ", "-=(    )=-", "   '--'   "] },
+		logo: { kind: "art", lines: ["    .-\"\"-.    ", "-==(  ()  )==-", "    '-..-'    "] },
 		date: "2024-10-05",
 		location: "Cusco, Perú",
 		category: "hackathon",
