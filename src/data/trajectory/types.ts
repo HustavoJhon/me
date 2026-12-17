@@ -110,8 +110,6 @@ export interface PlatformNotes {
 	issuers: string[];
 	/** Public page where the certificates can be checked, only if printed on them or verified. */
 	profile?: Link;
-	/** Shown when there are no certificates to list. */
-	note?: string;
 }
 
 export interface Platform extends PlatformNotes {

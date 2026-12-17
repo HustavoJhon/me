@@ -79,6 +79,10 @@ test("certificates carry their own description, skills and valid technologies", 
 	}
 	const ids = certificates.map(({ id }) => id);
 	assert.equal(new Set(ids).size, ids.length, "certificate ids must be unique");
+	for (const { id, issuer, platform } of certificates) {
+		const issuers = platforms.find((p) => p.id === platform)!.issuers;
+		assert.ok(issuers.includes(issuer), `${id}: issuer "${issuer}" is not one of ${platform}'s (${issuers.join(", ")})`);
+	}
 });
 
 test("certificates are newest first and keep cv.json's name and date", () => {
@@ -98,7 +102,6 @@ test("platform counts and areas come from the certificates", () => {
 	for (const platform of platforms) {
 		assertLogo(platform.logo, platform.id);
 		if (platform.profile) assertLinks([platform.profile], platform.id);
-		if (platform.count === 0) assert.ok(platform.note, `${platform.id}: a platform without certificates needs a note`);
 		assert.equal(platform.areas.length, new Set(certificates.filter((c) => c.platform === platform.id).map((c) => c.category)).size);
 	}
 	// Platforms with certificates come first.
