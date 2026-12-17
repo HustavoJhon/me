@@ -12,16 +12,20 @@ import {
 	siBun,
 	siChartdotjs,
 	siCplusplus,
+	siCss,
+	siDart,
 	siDebian,
 	siDocker,
 	siDotnet,
 	siDrizzle,
 	siFastapi,
+	siFigma,
 	siGit,
 	siGithub,
 	siGnubash,
 	siGo,
 	siGooglesheets,
+	siHtml5,
 	siHyprland,
 	siJavascript,
 	siLaravel,
@@ -79,6 +83,7 @@ export const TECH = {
 	go: { label: "Go", icon: simple(siGo) , category: "languages", summary: "Lenguaje compilado y concurrente, sencillo de distribuir." },
 	cpp: { label: "C++", icon: simple(siCplusplus) , category: "languages", summary: "Lenguaje de sistemas para algoritmos y estructuras de datos." },
 	bash: { label: "Bash", icon: simple(siGnubash), aliases: ["Shell"] , category: "languages", summary: "Shell de Unix para automatizar tareas y scripts." },
+	dart: { label: "Dart", icon: simple(siDart), category: "languages", summary: "Lenguaje de Google con tipado estático, base de Flutter." },
 
 	// Frontend
 	react: { label: "React", icon: simple(siReact) , category: "frontend", summary: "Biblioteca de componentes para interfaces web." },
@@ -89,6 +94,9 @@ export const TECH = {
 	vue: { label: "Vue", icon: simple(siVuedotjs), aliases: ["Vue.js"] , category: "frontend", summary: "Framework progresivo de componentes." },
 	alpine: { label: "Alpine.js", icon: simple(siAlpinedotjs) , category: "frontend", summary: "Interactividad ligera declarada en el HTML." },
 	threejs: { label: "Three.js", icon: simple(siThreedotjs) , category: "frontend", summary: "Gráficos 3D con WebGL en el navegador." },
+	html: { label: "HTML", icon: simple(siHtml5), aliases: ["HTML5"], category: "frontend", summary: "Estructura y semántica de las páginas web." },
+	css: { label: "CSS", icon: simple(siCss), aliases: ["CSS3"], category: "frontend", summary: "Estilos y maquetación de las páginas web." },
+	figma: { label: "Figma", icon: simple(siFigma), category: "frontend", summary: "Diseño de interfaces y prototipos." },
 
 	// Backend
 	dotnet: { label: ".NET", icon: simple(siDotnet) , category: "backend", summary: "Plataforma de Microsoft para servicios y APIs en C#." },
