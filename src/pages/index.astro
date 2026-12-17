@@ -2,6 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 
 import Contributions from "@/components/sections/Contributions.astro";
+import Certifications from "@/components/sections/Certifications.astro";
 import Education from "@/components/sections/Education.astro";
 import Experience from "@/components/sections/Experience.astro";
 import Hero from "@/components/sections/Hero.astro";
@@ -36,14 +37,17 @@ const personLdJson = JSON.stringify(personLd).replace(/</g, "\\u003c");
 	<script type="application/ld+json" slot="head" set:html={personLdJson} />
 	<main id="contenido" class="relative mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 pt-6 pb-8 sm:px-6 sm:pt-8 lg:px-8 print:max-w-none print:gap-6 print:p-8">
 		<Hero />
-		<!-- Print: Education and certificates in the first column, experience beside them. -->
+		<!-- Print: education and certificates in the first column, experience beside them. -->
 		<div class="flex min-w-0 flex-col gap-16 print:grid print:grid-cols-4 print:gap-4">
 			<div data-reveal class="print:col-span-3"><Experience index="01" /></div>
 			<div data-reveal class="print:hidden"><Projects index="02" /></div>
 			<div data-reveal class="empty:hidden print:hidden"><RecentPosts index="03" /></div>
 			<div data-reveal class="min-w-0 print:hidden"><Stack index="04" /></div>
-			<div data-reveal class="min-w-0 print:order-first print:col-span-1"><Education index="05" /></div>
-			<div data-reveal class="print:hidden"><Contributions index="06" /></div>
+			<div class="contents print:order-first print:col-span-1 print:flex print:flex-col print:gap-4">
+				<div data-reveal class="min-w-0"><Education index="05" /></div>
+				<div data-reveal class="min-w-0"><Certifications index="06" /></div>
+			</div>
+			<div data-reveal class="print:hidden"><Contributions index="07" /></div>
 		</div>
 	</main>
 

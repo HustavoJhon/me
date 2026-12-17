@@ -1,0 +1,48 @@
+---
+/**
+ * A logo drawn with characters: block letters or hand-drawn lines. Decorative: the name it
+ * stands for must be in the text next to it. The font shrinks with the container so the
+ * widest logo always fits on one line, down to 320px screens.
+ */
+import { renderBlockText } from "@/lib/ascii/block-font";
+import type { AsciiLogo } from "@/data/trajectory";
+
+interface Props {
+	logo: AsciiLogo;
+	/** Largest font size; the logo only ever gets smaller than this. */
+	max?: string;
+	class?: string;
+}
+
+const { logo, max = "0.75rem", class: className } = Astro.props;
+const lines = logo.kind === "letters" ? renderBlockText(logo.text, logo.size) : [...logo.lines];
+const cols = Math.max(...lines.map((line) => [...line].length));
+---
+
+<div class:list={["ascii-logo", className]} data-kind={logo.kind} style={`--logo-cols:${cols};--logo-max:${max}`} aria-hidden="true">
+	<pre>{lines.join("\n")}</pre>
+</div>
+
+<style>
+	.ascii-logo {
+		container-type: inline-size;
+		min-width: 0;
+	}
+
+	/* One cell of JetBrains Mono is 0.6em wide: the logo takes at most the container width. */
+	.ascii-logo pre {
+		margin: 0;
+		overflow: hidden;
+		font-size: min(var(--logo-max), calc(100cqi / (var(--logo-cols) * 0.6)));
+		line-height: 1.1;
+		white-space: pre;
+		color: inherit;
+	}
+
+	/* Block letters: a hairline of the same colour closes the antialiasing seams between cells. */
+	.ascii-logo[data-kind="letters"] pre {
+		text-shadow:
+			0.03em 0 currentColor,
+			0 0.03em currentColor;
+	}
+</style>

@@ -1,0 +1,63 @@
+---
+/**
+ * A technology as a tag: its logo when the registry has one, "▪" otherwise. Optionally a
+ * status marker (● ◆ ○), a link to the public project that used it, and a note for screen
+ * readers saying what the marker means.
+ */
+import TechIcon from "@/components/TechIcon.astro";
+import { resolveTech, type TechRef } from "@/data/trajectory";
+
+interface Props {
+	tech: TechRef;
+	marker?: string;
+	href?: string;
+	/** Read after the name, e.g. "usado en proyectos: ZOLYR". */
+	note?: string;
+	title?: string;
+}
+
+const { tech, marker, href, note, title } = Astro.props;
+const { label, icon } = resolveTech(tech);
+const Tag = href ? "a" : "span";
+const external = href?.startsWith("http");
+---
+
+<li class="tech-tag-item">
+	<Tag
+		class:list={["tech-tag tech-brand", { "tech-tag--link": href }]}
+		href={href}
+		title={title}
+		target={external ? "_blank" : undefined}
+		rel={external ? "noopener noreferrer" : undefined}
+	>
+		{marker && <span class="tech-tag__marker" aria-hidden="true">{marker}</span>}
+		{icon ? <TechIcon icon={icon} class="tech-tag__icon" /> : <span class="tech-tag__glyph" aria-hidden="true">▪</span>}
+		<span>{label}</span>
+		{note && <span class="sr-only">({note})</span>}
+		{external && <span class="sr-only">(se abre en una pestaña nueva)</span>}
+	</Tag>
+</li>
+
+<style>
+	@reference "../../styles/global.css";
+
+	.tech-tag {
+		@apply flex items-center gap-1 border border-term-frame/50 bg-term-soft px-2 py-0.5 text-xs text-skin-base;
+	}
+
+	.tech-tag--link {
+		@apply transition-colors hover:border-skin-hue hover:text-skin-hue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-hue;
+	}
+
+	.tech-tag__marker {
+		@apply text-term-pink;
+	}
+
+	.tech-tag :global(.tech-tag__icon) {
+		@apply size-3.5;
+	}
+
+	.tech-tag__glyph {
+		@apply w-3.5 text-center leading-none text-term-frame;
+	}
+</style>

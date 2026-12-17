@@ -4,11 +4,12 @@
  * A note that points to nothing in cv.json throws: the build fails instead of showing it.
  */
 import { yearOf } from "../../lib/date.ts";
+import { TECH, type TechIcon } from "../../lib/tech/index.ts";
 import { certificateNotes } from "./certificates.ts";
 import { institutionNotes } from "./education.ts";
 import { events as eventEntries } from "./events.ts";
 import { platformNotes } from "./platforms.ts";
-import type { Certificate, CertificateCategory, EventEntry, Institution, Platform } from "./types.ts";
+import type { Certificate, CertificateCategory, EventEntry, Institution, Platform, TechRef } from "./types.ts";
 
 export * from "./types.ts";
 
@@ -104,3 +105,8 @@ export const certificatesDuring = (institution: Institution, certificates: reado
 
 /** Distinct years, newest first. */
 export const yearsOf = (items: readonly { date: string }[]) => [...new Set(items.map(({ date }) => yearOf(date)))].sort((a, b) => b - a);
+
+/** Display name and logo of a technology reference; plain names have no logo. */
+export function resolveTech(ref: TechRef): { label: string; icon?: TechIcon } {
+	return typeof ref === "string" ? { label: TECH[ref].label, icon: TECH[ref].icon } : { label: ref.label };
+}

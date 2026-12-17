@@ -1,0 +1,418 @@
+---
+/**
+ * Learning platforms and their certificates. Each certificate says what I learned, which
+ * technologies it covers and where I apply it. Content: src/data/trajectory/ (platforms.ts,
+ * certificates.ts) joined with cv.json. Filters and "show more" need JavaScript; without it
+ * every certificate is listed.
+ */
+import Section from "../Section.astro";
+import AsciiFrame from "@/components/ascii/AsciiFrame.astro";
+import AsciiLogo from "@/components/ascii/AsciiLogo.astro";
+import TechTag from "@/components/trajectory/TechTag.astro";
+import { certificates as cvCertificates } from "@cv";
+import { CERTIFICATE_CATEGORIES, buildCertificates, buildPlatforms, yearsOf, type CertificateCategory } from "@/data/trajectory";
+import { formatDate, yearOf } from "@/lib/date";
+
+interface Props {
+	className?: string;
+	/** Number shown in the section header. */
+	index?: string;
+}
+
+/** Certificates shown before "show more" when no filter is active. */
+const PAGE_SIZE = 6;
+
+const certificates = buildCertificates(cvCertificates);
+const platforms = buildPlatforms(certificates);
+const platformName = new Map(platforms.map(({ id, name }) => [id, name]));
+const withCertificates = platforms.filter(({ count }) => count > 0);
+const withoutCertificates = platforms.filter(({ count }) => count === 0);
+const categories = (Object.keys(CERTIFICATE_CATEGORIES) as CertificateCategory[]).filter((category) => certificates.some((c) => c.category === category));
+const years = yearsOf(certificates);
+const totalHours = certificates.reduce((sum, { hours }) => sum + (hours ?? 0), 0);
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+---
+
+<Section index={Astro.props.index} className={Astro.props.className} title="Certificaciones">
+	<p class="prompt print:hidden" aria-hidden="true">ls ~/certificados --por-plataforma</p>
+	<p class="-mt-3 max-w-3xl text-sm text-skin-base print:hidden">
+		Cursos que completé por mi cuenta para reforzar lo que estudiaba y lo que necesitaba en el trabajo: {plural(certificates.length, "certificado", "certificados")}, {totalHours} horas de teoría y práctica
+		según los propios certificados.
+	</p>
+
+	<div class="certs print:hidden" data-facets data-page-size={PAGE_SIZE} data-noun="certificado" data-noun-plural="certificados">
+		<section aria-labelledby="platforms-title" class="flex flex-col gap-3">
+			<div class="rule group-title" data-rule="dashed">
+				<h3 id="platforms-title">Plataformas</h3>
+				<span class="f-fill" aria-hidden="true"></span>
+				<span class="text-xs text-skin-muted" aria-hidden="true">{platforms.length}</span>
+			</div>
+			<ul class="platform-grid">
+				{
+					withCertificates.map((platform) => (
+						<li class="min-w-0">
+							<AsciiFrame variant="single" padding="sm" class="platform">
+								<div class="flex h-full flex-col gap-2">
+									<div class="flex items-center gap-3">
+										<AsciiLogo logo={platform.logo} class="platform__logo" />
+										<div class="min-w-0">
+											<h4 class="platform__name">{platform.name}</h4>
+											<p class="text-xs text-term-yellow">{plural(platform.count, "certificado", "certificados")}</p>
+										</div>
+									</div>
+									<p class="text-xs text-skin-muted">
+										<span class="sr-only">Áreas: </span>
+										{platform.areas.map((area) => CERTIFICATE_CATEGORIES[area]).join(" · ")}
+									</p>
+									<div class="mt-auto flex flex-wrap gap-x-1">
+										<button type="button" class="term-btn filter-btn" data-facet="platform" data-value={platform.id} aria-pressed="false" data-facets-js hidden>
+											ver certificados<span class="sr-only"> de {platform.name}</span>
+										</button>
+										{platform.profile && (
+											<a class="term-btn text-skin-muted" href={platform.profile.href} target="_blank" rel="noopener noreferrer">
+												perfil ↗<span class="sr-only">: {platform.profile.label} (se abre en una pestaña nueva)</span>
+											</a>
+										)}
+									</div>
+								</div>
+							</AsciiFrame>
+						</li>
+					))
+				}
+			</ul>
+			{
+				withoutCertificates.length > 0 && (
+					<>
+						<p id="platforms-empty" class="text-xs text-skin-muted">
+							También aprendo en estas plataformas; todavía no he publicado sus certificados:
+						</p>
+						<ul class="platform-grid--compact" aria-labelledby="platforms-empty">
+							{withoutCertificates.map((platform) => (
+								<li class="platform-mini">
+									<AsciiLogo logo={platform.logo} class="platform-mini__logo" />
+									<span class="min-w-0">
+										<span class="block truncate text-sm text-skin-base">{platform.name}</span>
+										<span class="block text-xs text-skin-muted">0 certificados</span>
+									</span>
+								</li>
+							))}
+						</ul>
+					</>
+				)
+			}
+		</section>
+
+		<section aria-labelledby="certs-title" class="flex flex-col gap-3">
+			<div class="rule group-title" data-rule="dashed">
+				<h3 id="certs-title">Certificados</h3>
+				<span class="f-fill" aria-hidden="true"></span>
+				<span class="text-xs text-skin-muted" aria-hidden="true">{certificates.length}</span>
+			</div>
+
+			<div class="filters" data-facets-js hidden>
+				<div class="filters__row" role="group" aria-labelledby="certs-filter-platform">
+					<span id="certs-filter-platform" class="filters__label">plataforma</span>
+					<button type="button" class="term-btn filter-btn" data-facet="platform" data-value="" aria-pressed="true">todas</button>
+					{
+						withCertificates.map(({ id, name }) => (
+							<button type="button" class="term-btn filter-btn" data-facet="platform" data-value={id} aria-pressed="false">
+								{name.toLowerCase()}
+							</button>
+						))
+					}
+				</div>
+				<div class="filters__row" role="group" aria-labelledby="certs-filter-category">
+					<span id="certs-filter-category" class="filters__label">categoría</span>
+					<button type="button" class="term-btn filter-btn" data-facet="category" data-value="" aria-pressed="true">todas</button>
+					{
+						categories.map((category) => (
+							<button type="button" class="term-btn filter-btn" data-facet="category" data-value={category} aria-pressed="false">
+								{CERTIFICATE_CATEGORIES[category].toLowerCase()}
+							</button>
+						))
+					}
+				</div>
+				<div class="filters__row" role="group" aria-labelledby="certs-filter-year">
+					<span id="certs-filter-year" class="filters__label">año</span>
+					<button type="button" class="term-btn filter-btn" data-facet="year" data-value="" aria-pressed="true">todos</button>
+					{
+						years.map((year) => (
+							<button type="button" class="term-btn filter-btn" data-facet="year" data-value={String(year)} aria-pressed="false">
+								{year}
+							</button>
+						))
+					}
+				</div>
+				<div class="flex flex-wrap items-center gap-x-4">
+					<button type="button" class="term-btn text-skin-muted filters__reset" data-facet-reset disabled>limpiar filtros</button>
+					<p class="text-xs text-skin-muted" role="status" aria-live="polite" data-facet-status></p>
+				</div>
+			</div>
+
+			<ol class="cert-grid">
+				{
+					certificates.map((certificate) => {
+						const titleId = `cert-${certificate.id}`;
+						return (
+							<li data-item data-platform={certificate.platform} data-category={certificate.category} data-year={String(yearOf(certificate.date))} class="min-w-0">
+								<AsciiFrame as="article" variant="single" padding="sm" class="cert" aria-labelledby={titleId}>
+									<span slot="title" class="cert__platform" aria-hidden="true">
+										{platformName.get(certificate.platform)?.toLowerCase()}
+									</span>
+									<span slot="meta" class="text-xs text-term-yellow" aria-hidden="true">
+										{yearOf(certificate.date)}
+									</span>
+									<div class="flex h-full flex-col gap-2">
+										<h4 id={titleId} class="cert__name" tabindex="-1" data-item-focus>
+											{certificate.name}
+										</h4>
+										<p class="cert__meta">
+											<span>{platformName.get(certificate.platform)}</span>
+											<span aria-hidden="true">·</span>
+											<time datetime={certificate.date}>{formatDate(certificate.date)}</time>
+											{certificate.hours && (
+												<>
+													<span aria-hidden="true">·</span>
+													<span>{certificate.hours} h</span>
+												</>
+											)}
+											{certificate.instructor && (
+												<>
+													<span aria-hidden="true">·</span>
+													<span>{certificate.instructor}</span>
+												</>
+											)}
+										</p>
+										<p class="text-sm text-skin-base">{certificate.summary}</p>
+
+										<details class="cert__details">
+											<summary>
+												aprendizajes y aplicación<span class="sr-only">: {certificate.name}</span>
+											</summary>
+											<div class="flex flex-col gap-3 pt-2">
+												<div>
+													<p class="cert__label">Conocimientos y habilidades</p>
+													<ul class="dash-list flex flex-col gap-0.5 text-xs text-skin-base">
+														{certificate.skills.map((skill) => (
+															<li>{skill}</li>
+														))}
+													</ul>
+												</div>
+												{certificate.tech.length > 0 && (
+													<div>
+														<p class="cert__label">Tecnologías</p>
+														<ul class="flex flex-wrap gap-1.5">
+															{certificate.tech.map((tech) => (
+																<TechTag tech={tech} />
+															))}
+														</ul>
+													</div>
+												)}
+												<div>
+													<p class="cert__label">Dónde lo aplico</p>
+													{certificate.applied.length > 0 ? (
+														<ul class="flex flex-col gap-1 text-xs">
+															{certificate.applied.map(({ label, href }) => {
+																const external = href.startsWith("http");
+																return (
+																	<li>
+																		<a class="cert__link" href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+																			{label} {external ? "↗" : "→"}
+																			{external && <span class="sr-only"> (se abre en una pestaña nueva)</span>}
+																		</a>
+																	</li>
+																);
+															})}
+														</ul>
+													) : (
+														<p class="text-xs text-skin-muted">Todavía sin un proyecto público que lo muestre.</p>
+													)}
+												</div>
+											</div>
+										</details>
+
+										<a class="term-btn mt-auto w-fit text-skin-hue" href={certificate.url} target="_blank" rel="noopener noreferrer">
+											{certificate.isPdf ? "ver PDF" : "ver certificado"} ↗
+											<span class="sr-only">
+												: {certificate.name}
+												{certificate.isPdf ? ", documento PDF" : ""} (se abre en una pestaña nueva)
+											</span>
+										</a>
+									</div>
+								</AsciiFrame>
+							</li>
+						);
+					})
+				}
+			</ol>
+			<p class="text-sm text-skin-muted" data-facet-empty hidden>Ningún certificado coincide con estos filtros.</p>
+			<button type="button" class="term-btn w-fit text-skin-hue" data-facet-more hidden></button>
+		</section>
+	</div>
+
+	<!-- Print: the compact CV column. -->
+	<ul class="hidden flex-col gap-1 print:flex">
+		{
+			certificates.map(({ name, issuer, date }) => (
+				<li>
+					{name} <span class="text-skin-muted">· {issuer}, {yearOf(date)}</span>
+				</li>
+			))
+		}
+	</ul>
+</Section>
+
+<script>
+	import { initFacets } from "@/components/trajectory/facet-filter";
+	document.querySelectorAll<HTMLElement>(".certs[data-facets]").forEach(initFacets);
+</script>
+
+<style>
+	@reference "../../styles/global.css";
+
+	.certs {
+		@apply flex flex-col gap-8;
+	}
+
+	.group-title h3 {
+		@apply text-sm font-bold tracking-wide text-term-pink uppercase;
+	}
+
+	/* Two platforms a row on phones' landscape and tablets, three on laptops. */
+	.platform-grid {
+		@apply grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3;
+	}
+
+	.platform-grid :global(.platform) {
+		@apply h-full;
+	}
+
+	/* Platforms without certificates: one compact row, two per line on phones. */
+	.platform-grid--compact {
+		@apply grid grid-cols-2 gap-2 sm:grid-cols-4;
+	}
+
+	.platform-mini {
+		@apply flex min-w-0 items-center gap-2 border border-dashed border-term-frame/60 px-2 py-1.5;
+	}
+
+	.platform-mini :global(.platform-mini__logo) {
+		@apply w-[6ch] shrink-0 text-term-frame;
+	}
+
+	.platform-grid :global(.platform__logo) {
+		@apply w-[11ch] shrink-0 text-skin-hue;
+	}
+
+	.platform__name {
+		@apply truncate font-bold text-skin-base;
+	}
+
+	.filters {
+		@apply flex flex-col gap-1;
+	}
+
+	.filters[hidden] {
+		display: none;
+	}
+
+	.filters__row {
+		@apply flex flex-wrap items-center gap-x-1;
+	}
+
+	.filters__label {
+		@apply w-full text-xs text-term-aqua sm:w-[11ch];
+	}
+
+	.filters__label::after {
+		content: ":";
+	}
+
+	.filter-btn {
+		@apply text-skin-muted;
+	}
+
+	/* The selected filter in reverse video, like on /projects. */
+	.filter-btn[aria-pressed="true"] {
+		@apply bg-skin-button-accent font-bold text-skin-inverted;
+	}
+
+	.filter-btn[aria-pressed="true"]::before,
+	.filter-btn[aria-pressed="true"]::after {
+		color: inherit;
+	}
+
+	.filter-btn[hidden] {
+		display: none;
+	}
+
+	.filters__reset:disabled {
+		@apply cursor-default opacity-60;
+	}
+
+	.filters__reset:disabled:hover {
+		@apply bg-transparent text-skin-muted;
+	}
+
+	/* Cards of a row share a height, so their "ver PDF" buttons line up. */
+	.cert-grid {
+		@apply grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3;
+	}
+
+	.cert-grid :global(.cert) {
+		@apply h-full;
+	}
+
+	[data-item][hidden],
+	[data-facet-more][hidden],
+	[data-facet-empty][hidden] {
+		display: none;
+	}
+
+	.cert__platform {
+		@apply text-xs font-bold text-term-pink;
+	}
+
+	.cert__name {
+		@apply leading-snug font-medium text-skin-base outline-none;
+	}
+
+	.cert__name:focus-visible {
+		@apply outline-2 outline-offset-2 outline-skin-hue;
+	}
+
+	.cert__meta {
+		@apply flex flex-wrap gap-x-[1ch] text-xs text-skin-muted;
+	}
+
+	.cert__details summary {
+		@apply cursor-pointer list-none text-xs text-term-aqua select-none hover:text-skin-hue;
+	}
+
+	.cert__details summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.cert__details summary::before {
+		content: "[+] ";
+		content: "[+] " / "";
+		@apply text-term-frame;
+	}
+
+	.cert__details[open] summary::before {
+		content: "[-] ";
+		content: "[-] " / "";
+	}
+
+	.cert__details summary:focus-visible {
+		@apply outline-2 outline-offset-2 outline-skin-hue;
+	}
+
+	.cert__label {
+		@apply mb-1 text-xs font-semibold text-skin-muted;
+	}
+
+	.cert__link {
+		@apply text-skin-hue decoration-dotted underline-offset-4 hover:underline;
+	}
+</style>
